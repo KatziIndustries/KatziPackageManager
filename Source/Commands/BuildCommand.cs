@@ -12,6 +12,7 @@ public struct BuildCommand(string packagePath, string? outputDir = null) : IComm
     public void Execute()
     {
         VerifyCommand verify = new(PackagePath);
+        verify.Execute();
         verify.Print();
 
         if (!verify.Ok)
