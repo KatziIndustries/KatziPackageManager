@@ -17,6 +17,9 @@ public static class CliParser
             
         info (package name): 
             gets the information about a locally installed package
+            
+        upload (package path): 
+            uploads a .kpg to the kur
     """;
 
     public static ICommand Parse(string[] args)
@@ -50,6 +53,12 @@ public static class CliParser
             case "info":
                 if (args.Length > 1)
                     return new InfoCommand(args[1]);
+                else
+                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
+
+            case "upload":
+                if (args.Length > 1)
+                    return new UploadCommand(Path.GetFullPath(args[1]));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

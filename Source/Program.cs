@@ -46,6 +46,13 @@ internal static class Program
                     PrettyPrinter.Print(ErrorLevel.Error, $"Couldn't find package '{infoCommand.PackageName}'");
                 break;
 
+            case UploadCommand uploadCommand:
+                if (!uploadCommand.Ok)
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to upload package" + (" " + uploadCommand.Response != null ? uploadCommand.Response?.StatusCode : ""));
+                else
+                    PrettyPrinter.Print(ErrorLevel.Yay, $"Successfully uploaded package!");
+                break;
+
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;
