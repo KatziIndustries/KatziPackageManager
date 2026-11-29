@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Katzi.Package;
-using KatziPackageManager.Commands;
 
 namespace KatziPackageManager.Commands;
 

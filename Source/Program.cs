@@ -41,6 +41,11 @@ internal static class Program
                     PrettyPrinter.Print(ErrorLevel.Yay, "Installed package successfully!");
                 break;
 
+            case InfoCommand infoCommand:
+                if (!infoCommand.Ok)
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Couldn't find package '{infoCommand.PackageName}'");
+                break;
+
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;

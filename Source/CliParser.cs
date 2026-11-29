@@ -14,6 +14,9 @@ public static class CliParser
             
         install (package path/package name in kur): 
             installs a .kpg from the kur or from a file on the system
+            
+        info (package name): 
+            gets the information about a locally installed package
     """;
 
     public static ICommand Parse(string[] args)
@@ -41,6 +44,12 @@ public static class CliParser
             case "install":
                 if (args.Length > 1)
                     return new InstallCommand(Path.GetFullPath(args[1]));
+                else
+                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
+
+            case "info":
+                if (args.Length > 1)
+                    return new InfoCommand(args[1]);
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
