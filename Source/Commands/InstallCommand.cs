@@ -62,6 +62,8 @@ public struct InstallCommand(string packagePath) : ICommand
             }
         }
 
+
+
         if (katziPackage.PostInstallScript != null)
         {
             PrettyPrinter.Print(ErrorLevel.Info, "Running post-install script");

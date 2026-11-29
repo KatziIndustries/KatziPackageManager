@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 
 public static class PackageDatabase
@@ -96,8 +95,10 @@ public static class PackageDatabase
         command.CommandText =
         """
         INSERT INTO packages (name, description, version, url, type)
-        VALUES ($name, $description, $version, $url, $type);
+        VALUES ($name, $description, $version, $url, $type)
+        RETURNING id;
         """;
+
 
         command.Parameters.AddWithValue("$name", package.Name);
         command.Parameters.AddWithValue("$description", package.Description);
@@ -127,14 +128,14 @@ public static class PackageDatabase
 
         var command = _connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = "INSERT INTO dependencies (package_id, dependency) VALUES ($packageId, $dependency)";
+        command.CommandText = "INSERT INTO package_dependencies (package_id, dependency) VALUES ($packageId, $dependency)";
 
-        var packageParam = command.Parameters.Add("$package_id", SqliteType.Integer);
+        var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
         var dependencyParam = command.Parameters.Add("$dependency", SqliteType.Text);
 
-        packageParam.Value = packageId;
         foreach (string dependency in dependencies)
         {
+            packageParam.Value = packageId;
             dependencyParam.Value = dependency;
             command.ExecuteNonQuery();
         }
