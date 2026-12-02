@@ -25,7 +25,7 @@ public struct ListCommand(bool local = false) : ICommand
 
             List<Package> localPackages = PackageDatabase.Packages;
 
-            string[] packages = response.Content.ReadAsStringAsync().Result.Split('\n');
+            string[] packages = response.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty).ToArray();
             if (packages.Length > 0)
             {
                 PrettyPrinter.Print(ErrorLevel.Info, $"There are {packages.Length} available packages");
