@@ -20,6 +20,9 @@ public static class CliParser
             
         upload (package path): 
             uploads a .kpg to the kur
+
+        list [--installed/-i]
+            lists all packages in kur/locally installed
     """;
 
     public static ICommand Parse(string[] args)
@@ -62,8 +65,11 @@ public static class CliParser
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
+            case "list":
+                return new ListCommand(args.Contains("--installed") || args.Contains("-i"));
+
             default:
-                return new ErrorCommand(ErrorLevel.Error, $"Unknown command '{args[1]}'");
+                return new ErrorCommand(ErrorLevel.Error, $"Unknown command '{args[0]}'");
         }
     }
 

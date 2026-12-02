@@ -5,6 +5,8 @@ public static class PackageDatabase
     public static string DatabasePath => Path.Combine(Program.DataPath, "packages.db");
     private static readonly SqliteConnection _connection;
 
+    public static List<Package> Packages => GetPackages();
+
     static PackageDatabase()
     {
         _connection = new($"Data Source={DatabasePath}");
@@ -99,7 +101,6 @@ public static class PackageDatabase
         RETURNING id;
         """;
 
-
         command.Parameters.AddWithValue("$name", package.Name);
         command.Parameters.AddWithValue("$description", package.Description);
         command.Parameters.AddWithValue("$version", package.Version);
@@ -145,7 +146,6 @@ public static class PackageDatabase
 
     public static List<string> GetPackageDependencies(long id)
     {
-
         using var command = _connection.CreateCommand();
         command.CommandText = "SELECT dependency FROM package_dependencies WHERE package_id = $id";
         command.Parameters.AddWithValue("$id", id);
@@ -158,6 +158,40 @@ public static class PackageDatabase
             dependencies.Add(reader.GetString(0));
 
         return dependencies;
+    }
+
+    public static List<Package> GetPackages()
+    {
+        using var command = _connection.CreateCommand();
+
+        command.CommandText =
+        """
+        SELECT * FROM packages;
+        """;
+
+        List<Package> packages = [];
+
+        var reader = command.ExecuteReader();
+        if (reader.Read())
+        {
+            packages.Add(new()
+            {
+                Id = reader.GetInt64(0),
+                Name = reader.GetString(1),
+                Description = reader.GetString(2),
+                Version = reader.GetString(3),
+                Url = reader.GetString(4),
+                Type = reader.GetInt64(5),
+                Dependencies = [],
+            });
+        }
+
+        foreach (Package package in packages)
+        {
+            package.Dependencies = [.. GetPackageDependencies(package.Id)];
+        }
+
+        return packages;
     }
 
     public static void Close()
