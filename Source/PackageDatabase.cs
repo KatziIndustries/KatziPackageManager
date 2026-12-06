@@ -123,6 +123,35 @@ public static class PackageDatabase
         return packageId;
     }
 
+    public static void RemovePackage(Package package)
+    {
+        {
+            using var command = _connection.CreateCommand();
+
+            command.CommandText =
+            """
+            DELETE FROM package_dependencies
+            WHERE package_id = $packageId;
+            """;
+
+            command.Parameters.AddWithValue("$packageId", package.Id);
+            command.ExecuteNonQuery();
+        }
+
+        {
+            using var command = _connection.CreateCommand();
+
+            command.CommandText =
+            """
+            DELETE FROM packages
+            WHERE id = $packageId;
+            """;
+
+            command.Parameters.AddWithValue("$packageId", package.Id);
+            command.ExecuteNonQuery();
+        }
+    }
+
     private static void SetDependencies(long packageId, string[] dependencies)
     {
         using var transaction = _connection.BeginTransaction();

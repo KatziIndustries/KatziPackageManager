@@ -53,6 +53,11 @@ internal static class Program
                     PrettyPrinter.Print(ErrorLevel.Yay, $"Successfully uploaded package!");
                 break;
 
+            case UninstallCommand uninstallCommand:
+                if (!uninstallCommand.Ok)
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{uninstallCommand.PackageName}'");
+                break;
+
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;

@@ -15,6 +15,9 @@ public static class CliParser
         install (package path/package name in kur): 
             installs a .kpg from the kur or from a file on the system
             
+        uninstall (package name): 
+            uninstalls a package
+            
         info (package name): 
             gets the information about a locally installed package
             
@@ -67,6 +70,12 @@ public static class CliParser
 
             case "list":
                 return new ListCommand(args.Contains("--installed") || args.Contains("-i"));
+
+            case "uninstall":
+                if (args.Length > 1)
+                    return new UninstallCommand(args[1]);
+                else
+                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             default:
                 return new ErrorCommand(ErrorLevel.Error, $"Unknown command '{args[0]}'");
