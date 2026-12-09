@@ -28,6 +28,11 @@ public static class PackageDatabase
             package_id INTEGER REFERENCES packages(id),
             dependency TEXT NOT NULL
         );
+        
+        CREATE TABLE IF NOT EXISTS package_files (
+            package_id INTEGER REFERENCES packages(id),
+            file TEXT NOT NULL
+        );
         """;
 
         command.ExecuteNonQuery();
@@ -57,6 +62,7 @@ public static class PackageDatabase
         }
 
         List<string> dependencies = GetPackageDependencies(id);
+        List<string> files = GetPackageFiles(id);
 
         Package? package = null;
         {
@@ -81,7 +87,8 @@ public static class PackageDatabase
                         Version = reader.GetString(3),
                         Url = reader.GetString(4),
                         Type = reader.GetInt64(5),
-                        Dependencies = [.. dependencies]
+                        Dependencies = [.. dependencies],
+                        Files = [.. files],
                     };
                 }
             }
@@ -119,18 +126,35 @@ public static class PackageDatabase
         }
 
         SetDependencies(packageId, package.Dependencies);
+        SetFiles(packageId, package.Files);
 
         return packageId;
     }
 
     public static void RemovePackage(Package package)
     {
+        if (package.Id == 0)
+            package = GetPackage(package.Name) ?? throw new Exception("Failed to remove package from database; failed to get package");
+
         {
             using var command = _connection.CreateCommand();
 
             command.CommandText =
             """
             DELETE FROM package_dependencies
+            WHERE package_id = $packageId;
+            """;
+
+            command.Parameters.AddWithValue("$packageId", package.Id);
+            command.ExecuteNonQuery();
+        }
+
+        {
+            using var command = _connection.CreateCommand();
+
+            command.CommandText =
+            """
+            DELETE FROM package_files
             WHERE package_id = $packageId;
             """;
 
@@ -173,6 +197,27 @@ public static class PackageDatabase
         transaction.Commit();
     }
 
+    private static void SetFiles(long packageId, string[] files)
+    {
+        using var transaction = _connection.BeginTransaction();
+
+        var command = _connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "INSERT INTO package_files (package_id, file) VALUES ($packageId, $file)";
+
+        var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
+        var dependencyParam = command.Parameters.Add("$file", SqliteType.Text);
+
+        foreach (string file in files)
+        {
+            packageParam.Value = packageId;
+            dependencyParam.Value = file;
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+
     public static List<string> GetPackageDependencies(long id)
     {
         using var command = _connection.CreateCommand();
@@ -189,6 +234,22 @@ public static class PackageDatabase
         return dependencies;
     }
 
+    public static List<string> GetPackageFiles(long id)
+    {
+        using var command = _connection.CreateCommand();
+        command.CommandText = "SELECT file FROM package_files WHERE package_id = $id";
+        command.Parameters.AddWithValue("$id", id);
+
+        List<string> files = [];
+
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+            files.Add(reader.GetString(0));
+
+        return files;
+    }
+
     public static List<Package> GetPackages()
     {
         using var command = _connection.CreateCommand();
@@ -203,21 +264,22 @@ public static class PackageDatabase
         var reader = command.ExecuteReader();
         if (reader.Read())
         {
+            long id = reader.GetInt64(0);
+
+            List<string> dependencies = GetPackageDependencies(id);
+            List<string> files = GetPackageFiles(id);
+
             packages.Add(new()
             {
-                Id = reader.GetInt64(0),
+                Id = id,
                 Name = reader.GetString(1),
                 Description = reader.GetString(2),
                 Version = reader.GetString(3),
                 Url = reader.GetString(4),
                 Type = reader.GetInt64(5),
-                Dependencies = [],
+                Dependencies = [.. dependencies],
+                Files = [.. files]
             });
-        }
-
-        foreach (Package package in packages)
-        {
-            package.Dependencies = [.. GetPackageDependencies(package.Id)];
         }
 
         return packages;

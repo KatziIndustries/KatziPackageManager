@@ -11,9 +11,15 @@ public struct InstallCommand(string packagePath) : ICommand
 
     public void Execute()
     {
+        if (!Environment.IsPrivilegedProcess)
+        {
+            PrettyPrinter.Print(ErrorLevel.Error, "Installing a package requires root privileges");
+            return;
+        }
+
         if (!File.Exists(_packagePath))
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"The specified Katzi package does not exist '{_packagePath}'");
+            PrettyPrinter.Print(ErrorLevel.Error, $"The specified KatziPackage does not exist '{_packagePath}'");
             Ok = false;
             return;
         }
@@ -26,11 +32,20 @@ public struct InstallCommand(string packagePath) : ICommand
         if (existingPackage != null)
         {
             if (existingPackage.Version == katziPackage.Metadata.Version)
+
             {
                 PrettyPrinter.Print(ErrorLevel.Error, $"Package '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}' has already been installed");
+                Fail(katziPackage, null);
                 return;
             }
         }
+
+        DirectoryInfo files = katziPackage.Files;
+        List<FileInfo> fileInfos = GetAllFileInfos(files);
+        List<string> filePaths = [];
+
+        foreach (var fileInfo in fileInfos)
+            filePaths.Add(GetResultingFilePath(fileInfo));
 
         Package package = new()
         {
@@ -39,13 +54,15 @@ public struct InstallCommand(string packagePath) : ICommand
             Type = (long)katziPackage.Metadata.Type,
             Url = katziPackage.Metadata.Url,
             Version = katziPackage.Metadata.Version,
-            Dependencies = katziPackage.Metadata.Dependencies
+            Dependencies = katziPackage.Metadata.Dependencies,
+            Files = [.. filePaths]
         };
 
         long packageId = PackageDatabase.AddPackage(package);
         if (packageId == -1)
         {
             PrettyPrinter.Print(ErrorLevel.Error, $"Failed to install package: failed to add package to database");
+            Fail(katziPackage, package);
             return;
         }
 
@@ -57,11 +74,34 @@ public struct InstallCommand(string packagePath) : ICommand
             if (exitCode != 0)
             {
                 PrettyPrinter.Print(ErrorLevel.Error, "Failed to run pre-install script");
+                Fail(katziPackage, package);
                 return;
             }
         }
 
+        PrettyPrinter.Print(ErrorLevel.Info, "Copying files: ");
+        foreach (var info in fileInfos)
+        {
+            string resultingFilePath = GetResultingFilePath(info);
 
+            Console.WriteLine($" - Copying '{info.FullName}' to '{resultingFilePath}'");
+
+            DirectoryInfo? parent = Directory.GetParent(resultingFilePath);
+            if (parent != null)
+                Directory.CreateDirectory(parent.FullName);
+
+            try
+            {
+                File.Copy(info.FullName, resultingFilePath);
+            }
+            catch (Exception ex)
+            {
+                PrettyPrinter.Print(ErrorLevel.Error, "Failed to copy file to destination:");
+                PrettyPrinter.Print(ErrorLevel.Error, ex.Message);
+                Fail(katziPackage, package);
+                return;
+            }
+        }
 
         if (katziPackage.PostInstallScript != null)
         {
@@ -71,6 +111,7 @@ public struct InstallCommand(string packagePath) : ICommand
             if (exitCode != 0)
             {
                 PrettyPrinter.Print(ErrorLevel.Error, "Failed to run post-install script");
+                Fail(katziPackage, package);
                 return;
             }
         }
@@ -95,7 +136,7 @@ public struct InstallCommand(string packagePath) : ICommand
         process.OutputDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                PrettyPrinter.Print(ErrorLevel.Info, e.Data);
+                PrettyPrinter.Print(ErrorLevel.Info, $"  {e.Data}");
         };
 
         process.ErrorDataReceived += (_, e) =>
@@ -115,5 +156,32 @@ public struct InstallCommand(string packagePath) : ICommand
         process.WaitForExit();
 
         return process.ExitCode;
+    }
+
+    private void Fail(KatziPackage katzipackage, Package? package)
+    {
+        katzipackage.Dispose();
+
+        if (package != null)
+            PackageDatabase.RemovePackage(package);
+    }
+
+    private List<FileInfo> GetAllFileInfos(DirectoryInfo directoryInfo)
+    {
+        List<FileInfo> fileInfos = [];
+        fileInfos.AddRange([.. directoryInfo.EnumerateFiles()]);
+
+        var directories = directoryInfo.EnumerateDirectories();
+        foreach (var directory in directories)
+        {
+            fileInfos.AddRange(GetAllFileInfos(directory));
+        }
+
+        return fileInfos;
+    }
+
+    private string GetResultingFilePath(FileInfo info)
+    {
+        return info.FullName[(info.FullName.IndexOf("files") + "files".Length)..info.FullName.Length];
     }
 }

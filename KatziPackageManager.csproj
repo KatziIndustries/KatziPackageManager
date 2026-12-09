@@ -19,8 +19,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="KatziPackage" Version="1.0.5" />
-    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.0" />
+    <PackageReference Include="KatziPackage" Version="1.0.7" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
   </ItemGroup>
   
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">

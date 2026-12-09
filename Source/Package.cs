@@ -7,4 +7,5 @@ public class Package
     public required string Url;
     public required long Type;
     public required string[] Dependencies;
+    public required string[] Files;
 }
