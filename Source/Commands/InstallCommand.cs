@@ -3,11 +3,11 @@ using Katzi.Package;
 
 namespace KatziPackageManager.Commands;
 
-public struct InstallCommand(string packagePath) : ICommand
+public struct InstallCommand(string packageName) : ICommand
 {
     public bool Ok { get; private set; } = false;
 
-    private readonly string _packagePath = packagePath;
+    private readonly string _packageName = packageName;
 
     public void Execute()
     {
@@ -17,22 +17,37 @@ public struct InstallCommand(string packagePath) : ICommand
             return;
         }
 
-        if (!File.Exists(_packagePath))
+        KatziPackage katziPackage = null!;
+
+        GetCommand getCommand = new(_packageName);
+        getCommand.Execute();
+
+        bool installFromKur = false;
+
+        if (getCommand.Ok)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"The specified KatziPackage does not exist '{_packagePath}'");
-            Ok = false;
+            katziPackage = new(getCommand.File!, _packageName);
+            installFromKur = true;
+        }
+        else if (File.Exists(_packageName))
+        {
+            string path = Path.GetFullPath(_packageName);
+            katziPackage = new(path);
+        }
+
+        if (katziPackage == null)
+        {
+            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{_packageName}'");
             return;
         }
 
-        KatziPackage katziPackage = new(_packagePath);
-
-        PrettyPrinter.Print(ErrorLevel.Info, $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'");
+        PrettyPrinter.Print(ErrorLevel.Info, $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
+            (installFromKur ? " from kur" : " from local file"));
 
         Package? existingPackage = PackageDatabase.GetPackage(katziPackage.Metadata.Name);
         if (existingPackage != null)
         {
             if (existingPackage.Version == katziPackage.Metadata.Version)
-
             {
                 PrettyPrinter.Print(ErrorLevel.Error, $"Package '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}' has already been installed");
                 Fail(katziPackage, null);

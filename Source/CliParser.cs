@@ -52,7 +52,7 @@ public static class CliParser
 
             case "install":
                 if (args.Length > 1)
-                    return new InstallCommand(Path.GetFullPath(args[1]));
+                    return new InstallCommand(args[1]);
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
