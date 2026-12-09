@@ -27,6 +27,14 @@ public struct InfoCommand(string packageName) : ICommand
         }
         else PrettyPrinter.Print(ErrorLevel.Info, "Package has no dependencies");
 
+        if (package.Files.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Info, " Files:");
+            foreach (string file in package.Files)
+                PrettyPrinter.Print(ErrorLevel.Info, $" - {file}");
+        }
+        else PrettyPrinter.Print(ErrorLevel.Info, "Package has no associated files");
+
         Ok = true;
     }
 }

@@ -2,7 +2,7 @@ using KatziPackageManager.Commands;
 
 internal static class Program
 {
-    public static string DataPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "kpm");
+    public static string DataPath => Path.Combine("/usr/share", "kpm");
 
     public static void Main(string[] args)
     {

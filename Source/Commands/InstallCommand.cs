@@ -73,6 +73,7 @@ public struct InstallCommand(string packageName) : ICommand
             Files = [.. filePaths]
         };
 
+        PrettyPrinter.Print(ErrorLevel.Info, "Adding package to database");
         long packageId = PackageDatabase.AddPackage(package);
         if (packageId == -1)
         {
