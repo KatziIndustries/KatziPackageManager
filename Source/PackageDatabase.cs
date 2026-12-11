@@ -250,6 +250,41 @@ public static class PackageDatabase
         return files;
     }
 
+    public static List<string> GetPackageDependants(Package package)
+    {
+        using var command = _connection.CreateCommand();
+        command.CommandText =
+        """
+        WITH RECURSIVE dependents(id) AS (
+            SELECT d.package_id
+            FROM package_dependencies d
+            WHERE d.dependency = $name
+        
+            UNION
+        
+            SELECT d.package_id
+            FROM package_dependencies d
+            JOIN packages p ON p.name = d.dependency
+            JOIN dependents dep ON dep.id = p.id
+        )
+        SELECT p.id, p.name, p.description, p.version, p.url, p.type
+        FROM packages p
+        JOIN dependents ON dependents.id = p.id;
+        """;
+
+        command.Parameters.AddWithValue("$name", package.Name);
+
+        List<string> dependants = [];
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            dependants.Add(reader.GetString(1));
+        }
+
+        return dependants;
+    }
+
     public static List<Package> GetPackages()
     {
         using var command = _connection.CreateCommand();

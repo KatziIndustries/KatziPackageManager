@@ -20,7 +20,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (_reinstall)
         {
-            UninstallCommand uninstallCommand = new(_packageName, _prefix);
+            UninstallCommand uninstallCommand = new(_packageName, false, _prefix);
             uninstallCommand.Execute();
         }
 

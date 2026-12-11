@@ -1,9 +1,10 @@
 using KatziPackageManager.Commands;
 
-public struct UninstallCommand(string packageName, string prefix = "") : ICommand
+public struct UninstallCommand(string packageName, bool force = false, string prefix = "") : ICommand
 {
     public readonly string PackageName = packageName;
     private readonly string _prefix = prefix;
+    private readonly bool _force = force;
 
     public CommandResult Execute()
     {
@@ -11,6 +12,21 @@ public struct UninstallCommand(string packageName, string prefix = "") : IComman
 
         if (package == null)
             return new CommandResult(false, $"Failed to find package '{PackageName}'");
+
+        if (!_force)
+        {
+            List<string> dependants = PackageDatabase.GetPackageDependants(package);
+
+            if (dependants.Count > 0)
+            {
+                string lol = $"Unable to remove package '{package.Name}' as the following packages depend on it:";
+
+                foreach (string dependant in dependants)
+                    lol += $"\n{_prefix}  - {dependant}";
+
+                return new CommandResult(false, _prefix + lol);
+            }
+        }
 
         if (!Environment.IsPrivilegedProcess)
         {

@@ -32,8 +32,9 @@ public static class CliParser
                 -f, --force             Overwrite all already existing files that are in the way
                 
         
-        uninstall <package name>
+        uninstall <package name> [-f, --force]
             Remove an installed package.
+            When --force is set, the package gets removed even if another package depends on it.
         
         info <package name>
             Show details of a locally installed package.
@@ -111,7 +112,7 @@ public static class CliParser
 
             case "uninstall":
                 if (args.Length > 1)
-                    return new UninstallCommand(args[1]);
+                    return new UninstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
