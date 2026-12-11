@@ -8,6 +8,8 @@ internal static class Program
 
     public static void Main(string[] args)
     {
+        SQLitePCL.Batteries_V2.Init();
+
         Directory.CreateDirectory(DataPath);
         ICommand command = CliParser.Parse(args);
 
