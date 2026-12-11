@@ -24,3 +24,8 @@ package() {
     install -Dm644 "$srcdir/KatziPackageManager/LICENSE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
+
+pkgver() {
+  cd "$pkgname"
+  git describe --long --abbrev=7 | sed 's/\([^-]*-g\)/r\1/;s/-/./g'
+}
