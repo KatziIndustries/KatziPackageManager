@@ -50,7 +50,7 @@ internal static class Program
 
             case UploadCommand uploadCommand:
                 if (!uploadCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to upload package" + (" " + uploadCommand.Response != null ? uploadCommand.Response?.StatusCode : ""));
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to upload package" + (" " + uploadCommand.Response != null ? " " + $"{(int?)(uploadCommand.Response?.StatusCode)} {uploadCommand.Response?.StatusCode}" : ""));
                 else
                     PrettyPrinter.Print(ErrorLevel.Yay, $"Successfully uploaded package!");
                 break;
