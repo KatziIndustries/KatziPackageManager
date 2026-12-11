@@ -1,9 +1,10 @@
 using System.Net;
 using KatziPackageManager.Commands;
 
-public struct GetCommand(string packageName) : ICommand
+public struct GetCommand(string packageName, string? outputDir = null) : ICommand
 {
     public readonly string PackageName = packageName;
+    public readonly string? OutputDir = outputDir;
 
     public Stream? File { get; private set; }
     public HttpStatusCode StatusCode { get; private set; }

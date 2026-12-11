@@ -58,6 +58,26 @@ internal static class Program
                     PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{uninstallCommand.PackageName}'");
                 break;
 
+            case GetCommand getCommand:
+                if (getCommand.File != null)
+                {
+                    string path = Path.Combine(Directory.GetCurrentDirectory(), $"{getCommand.PackageName}.kpg");
+
+                    if (getCommand.OutputDir != null)
+                        path = Path.Combine(Path.GetFullPath(getCommand.OutputDir), $"{getCommand.PackageName}.kpg");
+
+                    if (File.Exists(path) || Directory.Exists(path))
+                    {
+                        PrettyPrinter.Print(ErrorLevel.Error, $"File at '{path} already exists; aborting'");
+                        break;
+                    }
+
+                    File.WriteAllText(path, Util.ReadStream(getCommand.File));
+                    PrettyPrinter.Print(ErrorLevel.Yay, $".kpg has been downloaded to {path}");
+                }
+                else PrettyPrinter.Print(ErrorLevel.Error, "Failed to get package");
+                break;
+
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;

@@ -24,8 +24,11 @@ public static class CliParser
         upload (package path): 
             uploads a .kpg to the kur
 
-        list [--installed/-i]
+        list [--installed/-i]:
             lists all packages in kur/locally installed
+
+        get (package name) [-o (output dir)]:
+            downloads the .kpg corresponding to the package name
     """;
 
     public static ICommand Parse(string[] args)
@@ -74,6 +77,12 @@ public static class CliParser
             case "uninstall":
                 if (args.Length > 1)
                     return new UninstallCommand(args[1]);
+                else
+                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
+
+            case "get":
+                if (args.Length > 1)
+                    return new GetCommand(args[1], GetPositionalParameter("-o", args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
