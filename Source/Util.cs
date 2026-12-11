@@ -11,6 +11,14 @@ public static class Util
         return reader.ReadToEnd();
     }
 
+    public static byte[] ReadAllBytes(Stream stream)
+    {
+        stream.Position = 0;
+        using var ms = new MemoryStream();
+        stream.CopyTo(ms);
+        return ms.ToArray();
+    }
+
     public static string MetadataToString(Metadata metadata)
     {
         string data =

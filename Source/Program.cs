@@ -2,7 +2,7 @@ using KatziPackageManager.Commands;
 
 internal static class Program
 {
-    public const string VERSION = "1.0.2";
+    public const string VERSION = "1.0.0";
 
     public const string DataPath = "/usr/share/kpm";
 
@@ -69,7 +69,7 @@ internal static class Program
                         break;
                     }
 
-                    File.WriteAllText(path, Util.ReadStream(getCommand.File));
+                    File.WriteAllBytes(path, Util.ReadAllBytes(getCommand.File));
                     PrettyPrinter.Print(ErrorLevel.Yay, $".kpg has been downloaded to {path}");
                 }
                 else PrettyPrinter.Print(ErrorLevel.Error, "Failed to get package");
