@@ -2,6 +2,8 @@ using KatziPackageManager.Commands;
 
 internal static class Program
 {
+    public const string VERSION = "1.0.0";
+
     public static string DataPath => Path.Combine("/usr/share", "kpm");
 
     public static void Main(string[] args)
@@ -84,7 +86,7 @@ internal static class Program
                 else if (queryCommand.Metadata != null)
                     PrettyPrinter.Print(ErrorLevel.Info, Util.MetadataToString(queryCommand.Metadata));
                 else
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Metadata is null somehow wow");
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Metadata is null somehow");
                 break;
 
             case ErrorCommand errorCommand:

@@ -4,34 +4,55 @@ public static class CliParser
 {
     private const string UsageText =
     """
-    KatziPackageManager
+    KatziPackageManager - The Katzi Package Manager :P
+    
     Usage:
-        build (directory) [-o (output dir)]: 
-            builds a .kpg from the specified directory
-            
-        verify (directory): 
-            verifies if a directory could be built as a .kpg
-            
-        install (package path/package name in kur): 
-            installs a .kpg from the kur or from a file on the system
-            
-        uninstall (package name): 
-            uninstalls a package
-            
-        info (package name): 
-            gets the information of a locally installed package
-            
-        query (package name): 
-            queries the package information of a package in the kur
-            
-        upload (package path): 
-            uploads a .kpg to the kur
-
-        list [--installed/-i]:
-            lists all packages in kur/locally installed
-
-        get (package name) [-o (output dir)]:
-            downloads the .kpg corresponding to the package name
+        kpm <command> [arguments] [options]
+    
+    The "kur" is the remote package repository.
+    
+    Package authoring:
+        build <directory> [-o <output dir>]
+            Build a .kpg from a directory.
+            Output defaults to the current directory.
+    
+        verify <directory>
+            Check whether a directory can be built as a .kpg.
+    
+        upload <package path>
+            Upload a .kpg file to the kur.
+    
+    Local packages:
+        install <package name | path to .kpg>
+            Install a package from the kur (by name) or from a local file.
+            Arguments ending in .kpg are treated as file paths.
+    
+        uninstall <package name>
+            Remove an installed package.
+    
+        info <package name>
+            Show details of a locally installed package.
+    
+    Kur (remote):
+        query <package name>
+            Show details of a package in the kur.
+    
+        get <package name> [-o <output dir>]
+            Download a .kpg from the kur without installing it.
+            Output defaults to the current directory.
+    
+        list [-i, --installed]
+            List packages in the kur.
+            With -i, list locally installed packages instead.
+    
+    General options:
+        -h, --help       Show this help
+        -v, --version    Show version
+    
+    Examples:
+        kpm build ./MyPackage -o ./out
+        kpm install MyPackage
+        kpm install ./out/MyPackage.kpg
     """;
 
     public static ICommand Parse(string[] args)
@@ -41,6 +62,12 @@ public static class CliParser
 
         switch (args[0])
         {
+            case "-h" or "--help":
+                return new ErrorCommand(ErrorLevel.Info, UsageText);
+
+            case "-v" or "--version":
+                return new ErrorCommand(ErrorLevel.Info, $"KatziPackageManager {Program.VERSION}");
+
             case "verify":
                 if (args.Length > 1)
                     return new VerifyCommand(Path.GetFullPath(args[1]));
@@ -88,6 +115,7 @@ public static class CliParser
                     return new GetCommand(args[1], GetPositionalParameter("-o", args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
+
             case "query":
                 if (args.Length > 1)
                     return new QueryCommand(args[1]);
