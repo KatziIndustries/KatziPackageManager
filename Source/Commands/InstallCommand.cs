@@ -3,7 +3,7 @@ using Katzi.Package;
 
 namespace KatziPackageManager.Commands;
 
-public struct InstallCommand(string packageName) : ICommand
+public struct InstallCommand(string packageName, bool force = false) : ICommand
 {
     public bool Ok { get; private set; } = false;
 
@@ -15,6 +15,12 @@ public struct InstallCommand(string packageName) : ICommand
         {
             PrettyPrinter.Print(ErrorLevel.Error, "Installing a package requires root privileges");
             return;
+        }
+
+        if (force)
+        {
+            UninstallCommand uninstallCommand = new(_packageName);
+            uninstallCommand.Execute();
         }
 
         KatziPackage katziPackage = null!;

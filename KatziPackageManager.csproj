@@ -23,7 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="KatziPackage" Version="1.0.8" />
+    <PackageReference Include="KatziPackage" Version="1.0.9" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
     <PackageReference Include="SQLitePCLRaw.bundle_sqlite3" Version="2.1.11" />
   </ItemGroup>

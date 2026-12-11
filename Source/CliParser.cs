@@ -23,9 +23,10 @@ public static class CliParser
             Upload a .kpg file to the kur.
     
     Local packages:
-        install <package name | path to .kpg>
+        install <package name | path to .kpg> [-f, --force]
             Install a package from the kur (by name) or from a local file.
             Arguments ending in .kpg are treated as file paths.
+            Forcing an install removes the package beforehand.
     
         uninstall <package name>
             Remove an installed package.
@@ -77,7 +78,7 @@ public static class CliParser
             case "build":
                 if (args.Length > 1)
                 {
-                    string? outputDir = GetPositionalParameter("-o", args);
+                    string? outputDir = GetPositionalParameterString(["-o"], args);
                     return new BuildCommand(Path.GetFullPath(args[1]), outputDir == null ? null : Path.GetFullPath(outputDir));
                 }
                 else
@@ -85,7 +86,7 @@ public static class CliParser
 
             case "install":
                 if (args.Length > 1)
-                    return new InstallCommand(args[1]);
+                    return new InstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
@@ -112,7 +113,7 @@ public static class CliParser
 
             case "get":
                 if (args.Length > 1)
-                    return new GetCommand(args[1], GetPositionalParameter("-o", args));
+                    return new GetCommand(args[1], GetPositionalParameterString(["-o"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
@@ -127,9 +128,32 @@ public static class CliParser
         }
     }
 
-    private static string? GetPositionalParameter(string parameter, string[] args)
+    private static bool GetPositionalParameter(string[] parameters, string[] args)
     {
-        int index = args.IndexOf(parameter);
+        int index = -1;
+
+        foreach (string parameter in parameters)
+        {
+            index = args.IndexOf(parameter);
+
+            if (index != -1)
+                break;
+        }
+
+        return index != -1;
+    }
+
+    private static string? GetPositionalParameterString(string[] parameters, string[] args)
+    {
+        int index = -1;
+
+        foreach (string parameter in parameters)
+        {
+            index = args.IndexOf(parameter);
+
+            if (index != -1)
+                break;
+        }
 
         if (index == -1)
             return null;
