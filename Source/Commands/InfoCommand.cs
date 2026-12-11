@@ -4,14 +4,12 @@ public struct InfoCommand(string packageName) : ICommand
 {
     public readonly string PackageName = packageName;
 
-    public bool Ok { get; private set; } = false;
-
-    public void Execute()
+    public CommandResult Execute()
     {
         Package? package = PackageDatabase.GetPackage(PackageName);
 
         if (package == null)
-            return;
+            return new CommandResult(false, $"Failed to find package '{PackageName}'");
 
         PrettyPrinter.Print(ErrorLevel.Info, $"{package.Name}:");
         PrettyPrinter.Print(ErrorLevel.Info, $" Version: {package.Version}");
@@ -35,6 +33,6 @@ public struct InfoCommand(string packageName) : ICommand
         }
         else PrettyPrinter.Print(ErrorLevel.Info, "Package has no associated files");
 
-        Ok = true;
+        return new CommandResult(true, "");
     }
 }

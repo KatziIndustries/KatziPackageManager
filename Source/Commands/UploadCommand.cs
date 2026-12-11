@@ -6,16 +6,11 @@ public struct UploadCommand(string packagePath) : ICommand
 {
     public readonly string PackagePath = packagePath;
 
-    public bool Ok { get; set; }
-
-    public HttpResponseMessage? Response { get; private set; }
-
-    public void Execute()
+    public CommandResult Execute()
     {
         if (!File.Exists(PackagePath))
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{PackagePath}'");
-            return;
+            return new CommandResult(false, $"Failed to find package '{PackagePath}'");
         }
 
         HttpClient client = new();
@@ -30,12 +25,14 @@ public struct UploadCommand(string packagePath) : ICommand
 
         form.Add(content, "file", name);
 
-        Response = client.PostAsync($"https://kur.katzi.org/api/upload/{name}", form).Result;
+        HttpResponseMessage response = client.PostAsync($"https://kur.katzi.org/api/upload/{name}", form).Result;
 
-        if (Response.StatusCode == HttpStatusCode.OK)
-            Ok = true;
+        if (response.StatusCode != HttpStatusCode.OK)
+            return new CommandResult(false, $"Failed to upload package" + (" " + response != null ? " " + $"{(int?)response.StatusCode} {response.StatusCode}" : ""));
 
         content.Dispose();
         stream.Dispose();
+
+        return new CommandResult(true, "Succesfully uploaded package!");
     }
 }

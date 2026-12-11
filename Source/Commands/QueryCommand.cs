@@ -4,14 +4,12 @@ using KatziPackageManager.Commands;
 
 public struct QueryCommand(string packageName) : ICommand
 {
-    public bool Ok { get; private set; } = false;
-
     public readonly string PackageName = packageName;
-    public HttpStatusCode StatusCode { get; private set; }
 
+    public HttpStatusCode StatusCode { get; private set; }
     public Metadata? Metadata { get; private set; }
 
-    public void Execute()
+    public CommandResult Execute()
     {
         HttpClient _client = new();
         HttpResponseMessage response = _client.GetAsync($"https://kur.katzi.org/api/package/{PackageName}").Result;
@@ -19,15 +17,15 @@ public struct QueryCommand(string packageName) : ICommand
         StatusCode = response.StatusCode;
 
         if (response.StatusCode != HttpStatusCode.OK)
-            return;
+            return new CommandResult(false, $"Failed to query package info: {response.StatusCode}");
 
         string metadataString = response.Content.ReadAsStringAsync().Result;
 
         if (metadataString == string.Empty)
-            return;
+            return new CommandResult(false, "Failed to parse metadata");
 
         Metadata = new(metadataString);
 
-        Ok = true;
+        return new CommandResult(true, "");
     }
 }

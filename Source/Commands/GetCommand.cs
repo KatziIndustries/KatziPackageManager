@@ -9,29 +9,28 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
     public Stream? File { get; private set; }
     public HttpStatusCode StatusCode { get; private set; }
 
-    public bool Ok { get; private set; } = false;
-
-    public void Execute()
+    public CommandResult Execute()
     {
         HttpClient client = new();
         HttpResponseMessage response = null!;
 
         string[] packages = [.. client.GetAsync("https://kur.katzi.org/api/list").Result.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty)];
+
         if (!packages.Contains(PackageName))
-            return;
+            return new CommandResult(false, $"Package '{PackageName}' doesn't exist in the kur");
 
         try
         {
             response = client.GetAsync($"https://kur.katzi.org/package/{PackageName}/katzipackage").Result;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return;
+            return new CommandResult(false, $"Failed to get .kpg from the kur: {ex.Message}");
         }
 
         File = response.Content.ReadAsStream();
         StatusCode = response.StatusCode;
 
-        Ok = true;
+        return new CommandResult(true, "");
     }
 }

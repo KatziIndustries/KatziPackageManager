@@ -13,46 +13,46 @@ internal static class Program
         Directory.CreateDirectory(DataPath);
         ICommand command = CliParser.Parse(args);
 
-        command.Execute();
+        CommandResult result = command.Execute();
+        ErrorLevel errorLevel = result.Ok ? ErrorLevel.Yay : ErrorLevel.Error;
 
         switch (command)
         {
             case VerifyCommand verifyCommand:
-                verifyCommand.Print();
+                Util.PrintVerify(verifyCommand);
+                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case BuildCommand buildCommand:
-                if (!buildCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, "Failed to build package");
+                if (!result.Ok)
+                {
+                    PrettyPrinter.Print(ErrorLevel.Error, result.Description);
+
+                    if (buildCommand.VerifyCommand != null)
+                        Util.PrintVerify(buildCommand.VerifyCommand!.Value);
+                }
                 else
                 {
-                    PrettyPrinter.Print(ErrorLevel.Yay, "Successfully built package!");
+                    PrettyPrinter.Print(ErrorLevel.Yay, result.Description);
                     PrettyPrinter.Print(ErrorLevel.Info, $"The package can be found at '{buildCommand.OutputFileLocation}'");
                 }
                 break;
 
             case InstallCommand installCommand:
-                if (!installCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, "Failed to install package");
-                else
-                    PrettyPrinter.Print(ErrorLevel.Yay, "Installed package successfully!");
+                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case InfoCommand infoCommand:
-                if (!infoCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Couldn't find package '{infoCommand.PackageName}'");
+                if (result.Description != string.Empty)
+                    PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case UploadCommand uploadCommand:
-                if (!uploadCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to upload package" + (" " + uploadCommand.Response != null ? " " + $"{(int?)(uploadCommand.Response?.StatusCode)} {uploadCommand.Response?.StatusCode}" : ""));
-                else
-                    PrettyPrinter.Print(ErrorLevel.Yay, $"Successfully uploaded package!");
+                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case UninstallCommand uninstallCommand:
-                if (!uninstallCommand.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{uninstallCommand.PackageName}'");
+                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case GetCommand getCommand:
@@ -76,12 +76,24 @@ internal static class Program
                 break;
 
             case QueryCommand queryCommand:
-                if (!queryCommand.Ok)
+                if (!result.Ok)
                     PrettyPrinter.Print(ErrorLevel.Error, $"Failed to query package metadata: {queryCommand.StatusCode}");
                 else if (queryCommand.Metadata != null)
                     PrettyPrinter.Print(ErrorLevel.Info, Util.MetadataToString(queryCommand.Metadata));
                 else
                     PrettyPrinter.Print(ErrorLevel.Error, $"Metadata is null somehow");
+                break;
+
+            case ListCommand listCommand:
+                if (listCommand.Packages.Count > 0)
+                {
+                    PrettyPrinter.Print(ErrorLevel.Info, listCommand.Local ? "Installed packages:" : "Available packages in the kur:");
+                    List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
+
+                    foreach (string package in listCommand.Packages)
+                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && !listCommand.Local) ? " (Installed)" : ""));
+                }
+                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (listCommand.Local ? " locally" : " in the kur"));
                 break;
 
             case ErrorCommand errorCommand:

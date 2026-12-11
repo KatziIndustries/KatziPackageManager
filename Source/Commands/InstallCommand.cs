@@ -1,3 +1,4 @@
+using System.ComponentModel.Design;
 using System.Diagnostics;
 using Katzi.Package;
 
@@ -5,34 +6,32 @@ namespace KatziPackageManager.Commands;
 
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false) : ICommand
 {
-    public bool Ok { get; private set; } = false;
-
     private readonly string _packageName = packageName;
     private readonly bool _force = force;
     private readonly bool _reinstall = reinstall;
 
-    public void Execute()
+    public CommandResult Execute()
     {
         if (!Environment.IsPrivilegedProcess)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, "Installing a package requires root privileges");
-            return;
+            //PrettyPrinter.Print(ErrorLevel.Error, "Installing a package requires root privileges");
+            return new CommandResult(false, "Installing a package requires root privileges");
         }
 
         if (_reinstall)
         {
             UninstallCommand uninstallCommand = new(_packageName);
-            uninstallCommand.Execute();
+            CommandResult uninstallResult = uninstallCommand.Execute();
         }
 
         KatziPackage katziPackage = null!;
 
         GetCommand getCommand = new(_packageName);
-        getCommand.Execute();
+        CommandResult getResult = getCommand.Execute();
 
         bool installFromKur = false;
 
-        if (getCommand.Ok)
+        if (getResult.Ok)
         {
             katziPackage = new(getCommand.File!, _packageName);
             installFromKur = true;
@@ -45,8 +44,8 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (katziPackage == null)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{_packageName}'");
-            return;
+            //PrettyPrinter.Print(ErrorLevel.Error, $"Failed to find package '{_packageName}'");
+            return new CommandResult(false, $"Failed to find package '{_packageName}'");
         }
 
         PrettyPrinter.Print(ErrorLevel.Info, $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
@@ -57,9 +56,18 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         {
             if (existingPackage.Version == katziPackage.Metadata.Version)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, $"Package '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}' has already been installed");
                 Fail(katziPackage, null);
-                return;
+                return new CommandResult(false, $"Package '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}' has already been installed");
+            }
+        }
+
+        if (katziPackage.Metadata.Dependencies.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Info, $"Installing dependencies for '{katziPackage.Metadata.Name}'");
+            foreach (string dependency in katziPackage.Metadata.Dependencies)
+            {
+                InstallCommand installCommand = new(dependency, _force, _reinstall);
+                CommandResult installResult = installCommand.Execute();
             }
         }
 
@@ -75,14 +83,18 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             List<string>? wouldOverwrite = WouldOverwrite(fileInfos);
             if (wouldOverwrite != null)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, "Installing this package would overwrite the following files (use --force to install anyway):");
+                string description = "Installing this package would overwrite the following files(use --force to install anyway):";
+
+
+                //PrettyPrinter.Print(ErrorLevel.Error, "Installing this package would overwrite the following files (use --force to install anyway):");
                 foreach (string filePath in wouldOverwrite)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Info, $" - {filePath}");
+                    description += $"\n - {filePath}";
+                    //PrettyPrinter.Print(ErrorLevel.Info, $" - {filePath}");
                 }
 
                 Fail(katziPackage, null);
-                return;
+                return new CommandResult(false, description);
             }
         }
 
@@ -101,9 +113,9 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         long packageId = PackageDatabase.AddPackage(package);
         if (packageId == -1)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to install package: failed to add package to database");
+            //PrettyPrinter.Print(ErrorLevel.Error, $"Failed to install package: failed to add package to database");
             Fail(katziPackage, package);
-            return;
+            return new CommandResult(false, $"Failed to install package: failed to add package to database");
         }
 
         if (katziPackage.PreInstallScript != null)
@@ -113,9 +125,9 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (exitCode != 0)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, "Failed to run pre-install script");
+                //PrettyPrinter.Print(ErrorLevel.Error, "Failed to run pre-install script");
                 Fail(katziPackage, package);
-                return;
+                return new CommandResult(false, "Failed to run pre-install script");
             }
         }
 
@@ -140,10 +152,10 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             }
             catch (Exception ex)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, "Failed to copy file to destination: ");
-                PrettyPrinter.Print(ErrorLevel.Error, ex.Message);
+                //PrettyPrinter.Print(ErrorLevel.Error, "Failed to copy file to destination: ");
+                //PrettyPrinter.Print(ErrorLevel.Error, ex.Message);
                 Fail(katziPackage, package);
-                return;
+                return new CommandResult(false, $"Failed to copy file to destination: {ex.Message}");
             }
         }
 
@@ -156,13 +168,13 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             {
                 PrettyPrinter.Print(ErrorLevel.Error, "Failed to run post-install script");
                 Fail(katziPackage, package);
-                return;
+                return new CommandResult(false, "Failed to run post-install script");
             }
         }
 
         katziPackage.Dispose();
 
-        Ok = true;
+        return new CommandResult(true, "Package installed succesfully!");
     }
 
     private readonly int RunScript(string script)

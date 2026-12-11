@@ -2,21 +2,18 @@ using KatziPackageManager.Commands;
 
 public struct UninstallCommand(string packageName) : ICommand
 {
-    public bool Ok { get; private set; } = false;
-
     public readonly string PackageName = packageName;
 
-    public void Execute()
+    public CommandResult Execute()
     {
         Package? package = PackageDatabase.GetPackage(PackageName);
 
         if (package == null)
-            return;
+            return new CommandResult(false, $"Failed to find package '{PackageName}'");
 
         if (!Environment.IsPrivilegedProcess)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, "Uninstalling a package requires root privileges");
-            return;
+            return new CommandResult(false, "Uninstalling a package requires root privileges");
         }
 
         PrettyPrinter.Print(ErrorLevel.Info, $"Uninstalling '{PackageName}'");
@@ -40,6 +37,6 @@ public struct UninstallCommand(string packageName) : ICommand
 
         PackageDatabase.RemovePackage(package);
 
-        Ok = true;
+        return new CommandResult(true, "Uninstalled package");
     }
 }
