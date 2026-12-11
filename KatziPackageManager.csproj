@@ -17,21 +17,25 @@
 
     <AssemblyName>kpm</AssemblyName>
   </PropertyGroup>
+  
+  <PropertyGroup>
+      <Portable>false</Portable>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="KatziPackage" Version="1.0.8" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
   </ItemGroup>
   
-  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+  <PropertyGroup Condition="'$(Portable)' == 'true'">
     <DefineConstants>$(DefineConstants);STATIC_SQLITE</DefineConstants>
   </PropertyGroup>
   
-  <ItemGroup Condition="'$(_IsPublishing)' != 'true'">
+  <ItemGroup Condition="'$(Portable)' != 'true'">
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
   </ItemGroup>
   
-  <ItemGroup Condition="'$(_IsPublishing)' == 'true'">
+  <ItemGroup Condition="'$(Portable)' == 'true'">
     <PackageReference Include="SQLitePCLRaw.provider.internal" Version="3.0.5" />
     
     <DirectPInvoke Include="__Internal" />
