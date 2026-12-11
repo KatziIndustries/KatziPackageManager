@@ -9,13 +9,6 @@ internal static class Program
     public static void Main(string[] args)
     {
         Directory.CreateDirectory(DataPath);
-
-#if STATIC_SQLITE
-        SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_internal());
-#else
-        SQLitePCL.Batteries_V2.Init();
-#endif
-
         ICommand command = CliParser.Parse(args);
 
         command.Execute();

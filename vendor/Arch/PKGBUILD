@@ -1,0 +1,26 @@
+pkgname=kpm-git
+pkgver=1.0
+pkgrel=1
+pkgdesc="A manager for katzi packages"
+arch=('x86_64')
+url="https://github.com/KatziIndustries/KatziPackageManager"
+license=('MIT')
+depends=('sqlite')
+makedepends=('git' 'wget')
+
+build() {
+    git clone https://github.com/KatziIndustries/KatziPackageManager.git
+
+    cd KatziPackageManager
+    
+    dotnet restore --locked-mode
+    dotnet publish -c Release
+}
+
+package() {
+    install -Dm755 "$srcdir/KatziPackageManager/publish/kpm" \
+        "$pkgdir/usr/bin/kpm"
+
+    install -Dm644 "$srcdir/KatziPackageManager/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
