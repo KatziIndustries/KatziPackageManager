@@ -262,7 +262,7 @@ public static class PackageDatabase
         List<Package> packages = [];
 
         var reader = command.ExecuteReader();
-        if (reader.Read())
+        while (reader.Read())
         {
             long id = reader.GetInt64(0);
 
