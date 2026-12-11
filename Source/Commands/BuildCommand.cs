@@ -11,6 +11,11 @@ public struct BuildCommand(string packagePath, string? outputDir = null) : IComm
 
     public CommandResult Execute()
     {
+        if (!Directory.Exists(PackagePath))
+        {
+            return new CommandResult(false, $"Directory at '{PackagePath}' doesn't exist");
+        }
+
         VerifyCommand verify = new(PackagePath);
         CommandResult result = verify.Execute();
 

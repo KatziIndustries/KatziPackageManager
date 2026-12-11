@@ -1,8 +1,9 @@
 using KatziPackageManager.Commands;
 
-public struct UninstallCommand(string packageName) : ICommand
+public struct UninstallCommand(string packageName, string prefix = "") : ICommand
 {
     public readonly string PackageName = packageName;
+    private readonly string _prefix = prefix;
 
     public CommandResult Execute()
     {
@@ -13,17 +14,17 @@ public struct UninstallCommand(string packageName) : ICommand
 
         if (!Environment.IsPrivilegedProcess)
         {
-            return new CommandResult(false, "Uninstalling a package requires root privileges");
+            return new CommandResult(false, _prefix + "Uninstalling a package requires root privileges");
         }
 
         PrettyPrinter.Print(ErrorLevel.Info, $"Uninstalling '{PackageName}'");
 
-        PrettyPrinter.Print(ErrorLevel.Info, "Deleting files:");
+        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Deleting files:");
         foreach (var file in package.Files)
         {
             try
             {
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {file}");
+                PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"  - {file}");
 
                 if (File.Exists(file))
                     File.Delete(file);
