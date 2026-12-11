@@ -3,11 +3,13 @@ using Katzi.Package;
 
 namespace KatziPackageManager.Commands;
 
-public struct InstallCommand(string packageName, bool force = false) : ICommand
+public struct InstallCommand(string packageName, bool force = false, bool reinstall = false) : ICommand
 {
     public bool Ok { get; private set; } = false;
 
     private readonly string _packageName = packageName;
+    private readonly bool _force = force;
+    private readonly bool _reinstall = reinstall;
 
     public void Execute()
     {
@@ -17,7 +19,7 @@ public struct InstallCommand(string packageName, bool force = false) : ICommand
             return;
         }
 
-        if (force)
+        if (_reinstall)
         {
             UninstallCommand uninstallCommand = new(_packageName);
             uninstallCommand.Execute();
@@ -68,6 +70,22 @@ public struct InstallCommand(string packageName, bool force = false) : ICommand
         foreach (var fileInfo in fileInfos)
             filePaths.Add(GetResultingFilePath(fileInfo));
 
+        if (!_force)
+        {
+            List<string>? wouldOverwrite = WouldOverwrite(fileInfos);
+            if (wouldOverwrite != null)
+            {
+                PrettyPrinter.Print(ErrorLevel.Error, "Installing this package would overwrite the following files (use --force to install anyway):");
+                foreach (string filePath in wouldOverwrite)
+                {
+                    PrettyPrinter.Print(ErrorLevel.Info, $" - {filePath}");
+                }
+
+                Fail(katziPackage, null);
+                return;
+            }
+        }
+
         Package package = new()
         {
             Name = katziPackage.Metadata.Name,
@@ -106,19 +124,23 @@ public struct InstallCommand(string packageName, bool force = false) : ICommand
         {
             string resultingFilePath = GetResultingFilePath(info);
 
-            Console.WriteLine($" - Copying '{info.FullName}' to '{resultingFilePath}'");
+            bool overwrite = File.Exists(resultingFilePath) && _force;
+
+            PrettyPrinter.Print(overwrite ? ErrorLevel.Warning : ErrorLevel.Info,
+                                $" - Copying '{info.FullName}' to '{resultingFilePath}'" + (overwrite ? " (Overwrite)" : ""));
 
             DirectoryInfo? parent = Directory.GetParent(resultingFilePath);
+
             if (parent != null)
                 Directory.CreateDirectory(parent.FullName);
 
             try
             {
-                File.Copy(info.FullName, resultingFilePath);
+                File.Copy(info.FullName, resultingFilePath, _force);
             }
             catch (Exception ex)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, "Failed to copy file to destination:");
+                PrettyPrinter.Print(ErrorLevel.Error, "Failed to copy file to destination: ");
                 PrettyPrinter.Print(ErrorLevel.Error, ex.Message);
                 Fail(katziPackage, package);
                 return;
@@ -205,5 +227,29 @@ public struct InstallCommand(string packageName, bool force = false) : ICommand
     private string GetResultingFilePath(FileInfo info)
     {
         return info.FullName[(info.FullName.IndexOf("files") + "files".Length)..info.FullName.Length];
+    }
+
+    private List<string>? WouldOverwrite(List<FileInfo> fileInfos)
+    {
+        bool wouldOverwrite = false;
+
+        List<string> overridenFiles = [];
+
+        foreach (var info in fileInfos)
+        {
+            string resultingFilePath = GetResultingFilePath(info);
+            bool isOverwrite = File.Exists(resultingFilePath);
+
+            if (isOverwrite)
+            {
+                wouldOverwrite = true;
+                overridenFiles.Add(resultingFilePath);
+            }
+        }
+
+        if (wouldOverwrite)
+            return overridenFiles;
+
+        return null;
     }
 }

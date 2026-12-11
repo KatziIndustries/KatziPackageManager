@@ -23,14 +23,18 @@ public static class CliParser
             Upload a .kpg file to the kur.
     
     Local packages:
-        install <package name | path to .kpg> [-f, --force]
-            Install a package from the kur (by name) or from a local file.
+        install <package name | path to .kpg>... [options]
+            Install packages from the kur (by name) or from local .kpg files.
             Arguments ending in .kpg are treated as file paths.
-            Forcing an install removes the package beforehand.
-    
+        
+            Options:
+                -r, --reinstall         Reinstall the package if its already installed.
+                -f, --force             Overwrite all already existing files that are in the way
+                
+        
         uninstall <package name>
             Remove an installed package.
-    
+        
         info <package name>
             Show details of a locally installed package.
     
@@ -86,7 +90,7 @@ public static class CliParser
 
             case "install":
                 if (args.Length > 1)
-                    return new InstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args));
+                    return new InstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

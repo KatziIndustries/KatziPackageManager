@@ -4,7 +4,7 @@ internal static class Program
 {
     public const string VERSION = "1.0.0";
 
-    public static string DataPath => Path.Combine("/usr/share", "kpm");
+    public const string DataPath = "/usr/share/kpm";
 
     public static void Main(string[] args)
     {
