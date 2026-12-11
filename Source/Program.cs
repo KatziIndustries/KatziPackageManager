@@ -78,6 +78,15 @@ internal static class Program
                 else PrettyPrinter.Print(ErrorLevel.Error, "Failed to get package");
                 break;
 
+            case QueryCommand queryCommand:
+                if (!queryCommand.Ok)
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to query package metadata: {queryCommand.StatusCode}");
+                else if (queryCommand.Metadata != null)
+                    PrettyPrinter.Print(ErrorLevel.Info, Util.MetadataToString(queryCommand.Metadata));
+                else
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Metadata is null somehow wow");
+                break;
+
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;

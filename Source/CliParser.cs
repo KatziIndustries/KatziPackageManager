@@ -19,7 +19,10 @@ public static class CliParser
             uninstalls a package
             
         info (package name): 
-            gets the information about a locally installed package
+            gets the information of a locally installed package
+            
+        query (package name): 
+            queries the package information of a package in the kur
             
         upload (package path): 
             uploads a .kpg to the kur
@@ -83,6 +86,11 @@ public static class CliParser
             case "get":
                 if (args.Length > 1)
                     return new GetCommand(args[1], GetPositionalParameter("-o", args));
+                else
+                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
+            case "query":
+                if (args.Length > 1)
+                    return new QueryCommand(args[1]);
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
