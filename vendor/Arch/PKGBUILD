@@ -7,10 +7,10 @@ url="https://github.com/KatziIndustries/KatziPackageManager"
 license=('MIT')
 depends=('sqlite')
 makedepends=('git' 'wget')
+source=("git+https://github.com/KatziIndustries/KatziPackageManager.git")
+sha256sums=('SKIP')
 
 build() {
-    git clone https://github.com/KatziIndustries/KatziPackageManager.git
-
     cd KatziPackageManager
     
     dotnet restore --locked-mode
@@ -26,6 +26,6 @@ package() {
 }
 
 pkgver() {
-  cd "$pkgname"
-  git describe --long --abbrev=7 | sed 's/\([^-]*-g\)/r\1/;s/-/./g'
+  cd "$srcdir/KatziPackageManager"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
 }

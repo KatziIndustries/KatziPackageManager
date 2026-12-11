@@ -2,7 +2,7 @@ using KatziPackageManager.Commands;
 
 internal static class Program
 {
-    public const string VERSION = "1.0.0";
+    public const string VERSION = "1.0.1";
 
     public const string DataPath = "/usr/share/kpm";
 
