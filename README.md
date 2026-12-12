@@ -2,9 +2,10 @@
 
 A manager for all your Katzi packages
 
-KatziPackageManager - The Katzi Package Manager :P
 
 ```
+KatziPackageManager - The Katzi Package Manager :P
+
 Usage:
     kpm <command> [arguments] [options]
 
