@@ -7,11 +7,11 @@ url="https://github.com/KatziIndustries/KatziPackageManager"
 license=('GPLv3')
 depends=('sqlite')
 makedepends=('curl' 'tar')
-source=("https://github.com/KatziIndustries/KatziPackageManager/releases/download/kpm-1.0/kpm-linux-x64.tar.gz")
+source=("https://github.com/KatziIndustries/KatziPackageManager/releases/download/kpm-1.0/kpm-linux-x86_64.tar.gz")
 sha256sums=('SKIP')
 
 build() {
-    tar -xf kpm-linux-x64.tar.gz
+    tar -xf kpm-linux-x86_64.tar.gz
 }
 
 package() {
