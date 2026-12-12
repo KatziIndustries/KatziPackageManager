@@ -1,4 +1,7 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
 using KatziPackageManager.Commands;
+using SQLitePCL;
 
 internal static class Program
 {
@@ -8,7 +11,7 @@ internal static class Program
 
     public static void Main(string[] args)
     {
-        SQLitePCL.Batteries_V2.Init();
+        InitSqlite();
 
         Directory.CreateDirectory(DataPath);
         ICommand command = CliParser.Parse(args);
@@ -102,5 +105,24 @@ internal static class Program
         }
 
         PackageDatabase.Close();
+    }
+
+    private static void InitSqlite()
+    {
+        NativeLibrary.SetDllImportResolver(
+            typeof(SQLite3Provider_sqlite3).Assembly,
+            (name, assembly, searchPath) =>
+            {
+                if (name != "sqlite3") return IntPtr.Zero;
+
+                foreach (var candidate in new[] { "libsqlite3.so.0", "libsqlite3.so", "sqlite3" })
+                {
+                    if (NativeLibrary.TryLoad(candidate, assembly, searchPath, out var handle))
+                        return handle;
+                }
+                return IntPtr.Zero;
+            });
+
+        raw.SetProvider(new SQLite3Provider_sqlite3());
     }
 }
