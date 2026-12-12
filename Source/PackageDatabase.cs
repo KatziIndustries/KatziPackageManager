@@ -3,46 +3,61 @@ using Microsoft.Data.Sqlite;
 public static class PackageDatabase
 {
     public static string DatabasePath => Path.Combine(Program.DataPath, "packages.db");
-    private static readonly SqliteConnection _connection;
+    private static SqliteConnection? _connection;
 
     public static List<Package> Packages => GetPackages();
 
-    static PackageDatabase()
+    private static bool TryInitDatabase()
     {
-        _connection = new($"Data Source={DatabasePath}");
-        _connection.Open();
+        try
+        {
+            Directory.CreateDirectory(Program.DataPath);
 
-        using var command = _connection.CreateCommand();
-        command.CommandText =
-        """
-        CREATE TABLE IF NOT EXISTS packages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            description TEXT NOT NULL,
-            version TEXT NOT NULL,
-            url TEXT NOT NULL,
-            type INTEGER NOT NULL
-        );
-        
-        CREATE TABLE IF NOT EXISTS package_dependencies (
-            package_id INTEGER REFERENCES packages(id),
-            dependency TEXT NOT NULL
-        );
-        
-        CREATE TABLE IF NOT EXISTS package_files (
-            package_id INTEGER REFERENCES packages(id),
-            file TEXT NOT NULL
-        );
-        """;
+            _connection = new($"Data Source={DatabasePath}");
+            _connection.Open();
 
-        command.ExecuteNonQuery();
+            using var command = _connection.CreateCommand();
+            command.CommandText =
+            """
+            CREATE TABLE IF NOT EXISTS packages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                description TEXT NOT NULL,
+                version TEXT NOT NULL,
+                url TEXT NOT NULL,
+                type INTEGER NOT NULL
+            );
+            
+            CREATE TABLE IF NOT EXISTS package_dependencies (
+                package_id INTEGER REFERENCES packages(id),
+                dependency TEXT NOT NULL
+            );
+            
+            CREATE TABLE IF NOT EXISTS package_files (
+                package_id INTEGER REFERENCES packages(id),
+                file TEXT NOT NULL
+            );
+            """;
+
+            command.ExecuteNonQuery();
+
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     public static Package? GetPackage(string packageName)
     {
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return null;
+
         long id = -1;
         {
-            using var command = _connection.CreateCommand();
+            using var command = _connection!.CreateCommand();
 
             command.CommandText =
             """
@@ -99,7 +114,11 @@ public static class PackageDatabase
 
     public static long AddPackage(Package package)
     {
-        using var command = _connection.CreateCommand();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return -1;
+
+        using var command = _connection!.CreateCommand();
 
         command.CommandText =
         """
@@ -133,11 +152,15 @@ public static class PackageDatabase
 
     public static void RemovePackage(Package package)
     {
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return;
+
         if (package.Id == 0)
             package = GetPackage(package.Name) ?? throw new Exception("Failed to remove package from database; failed to get package");
 
         {
-            using var command = _connection.CreateCommand();
+            using var command = _connection!.CreateCommand();
 
             command.CommandText =
             """
@@ -178,7 +201,11 @@ public static class PackageDatabase
 
     private static void SetDependencies(long packageId, string[] dependencies)
     {
-        using var transaction = _connection.BeginTransaction();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return;
+
+        using var transaction = _connection!.BeginTransaction();
 
         var command = _connection.CreateCommand();
         command.Transaction = transaction;
@@ -199,7 +226,11 @@ public static class PackageDatabase
 
     private static void SetFiles(long packageId, string[] files)
     {
-        using var transaction = _connection.BeginTransaction();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return;
+
+        using var transaction = _connection!.BeginTransaction();
 
         var command = _connection.CreateCommand();
         command.Transaction = transaction;
@@ -220,7 +251,11 @@ public static class PackageDatabase
 
     public static List<string> GetPackageDependencies(long id)
     {
-        using var command = _connection.CreateCommand();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return [];
+
+        using var command = _connection!.CreateCommand();
         command.CommandText = "SELECT dependency FROM package_dependencies WHERE package_id = $id";
         command.Parameters.AddWithValue("$id", id);
 
@@ -236,7 +271,11 @@ public static class PackageDatabase
 
     public static List<string> GetPackageFiles(long id)
     {
-        using var command = _connection.CreateCommand();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return [];
+
+        using var command = _connection!.CreateCommand();
         command.CommandText = "SELECT file FROM package_files WHERE package_id = $id";
         command.Parameters.AddWithValue("$id", id);
 
@@ -252,7 +291,11 @@ public static class PackageDatabase
 
     public static List<string> GetPackageDependants(Package package)
     {
-        using var command = _connection.CreateCommand();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return [];
+
+        using var command = _connection!.CreateCommand();
         command.CommandText =
         """
         WITH RECURSIVE dependents(id) AS (
@@ -287,7 +330,11 @@ public static class PackageDatabase
 
     public static List<Package> GetPackages()
     {
-        using var command = _connection.CreateCommand();
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return [];
+
+        using var command = _connection!.CreateCommand();
 
         command.CommandText =
         """
@@ -322,6 +369,7 @@ public static class PackageDatabase
 
     public static void Close()
     {
-        _connection.Close();
+        if (_connection != null)
+            _connection.Close();
     }
 }

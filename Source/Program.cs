@@ -12,8 +12,6 @@ internal static class Program
     public static void Main(string[] args)
     {
         InitSqlite();
-
-        Directory.CreateDirectory(DataPath);
         ICommand command = CliParser.Parse(args);
 
         CommandResult result = command.Execute();
