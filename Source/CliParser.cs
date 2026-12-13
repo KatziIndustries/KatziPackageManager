@@ -1,3 +1,4 @@
+using System.Reflection;
 using KatziPackageManager.Commands;
 
 public static class CliParser
@@ -59,6 +60,7 @@ public static class CliParser
         kpm build ./MyPackage -o ./out
         kpm install MyPackage
         kpm install ./out/MyPackage.kpg
+        kpm katzi
     """;
 
     public static ICommand Parse(string[] args)
@@ -127,6 +129,9 @@ public static class CliParser
                     return new QueryCommand(args[1]);
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
+
+            case "katzi":
+                return new ErrorCommand(ErrorLevel.Info, StreamUtils.ReadString(Assembly.GetExecutingAssembly().GetManifestResourceStream("KatziPackageManager.KatziAscii.txt")!));
 
             default:
                 return new ErrorCommand(ErrorLevel.Error, $"Unknown command '{args[0]}'");
