@@ -17,10 +17,27 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             return new CommandResult(false, "Installing a package requires root privileges");
         }
 
-        if (_reinstall)
+
+        if (_reinstall && PackageDatabase.GetPackage(_packageName) != null)
         {
-            UninstallCommand uninstallCommand = new(_packageName, false, _prefix);
-            uninstallCommand.Execute();
+            UninstallCommand uninstallCommand = new(_packageName, true, _prefix);
+            CommandResult uninstallResult = uninstallCommand.Execute();
+
+            if (!uninstallResult.Ok)
+            {
+                return new CommandResult(false, uninstallResult.Description);
+            }
+            else
+            {
+                PrettyPrinter.Print(ErrorLevel.Info, uninstallResult.Description);
+            }
+        }
+        else
+        {
+            Package? existingPackage = PackageDatabase.GetPackage(_packageName); if (existingPackage != null)
+            {
+                return new CommandResult(true, $"Package '{_packageName}' has already been installed");
+            }
         }
 
         KatziPackage? katziPackage = null;
@@ -54,28 +71,23 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
         PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
             (installFromKur ? " from kur" : " from local file"));
 
-        Package? existingPackage = PackageDatabase.GetPackage(katziPackage.Metadata.Name);
-        if (existingPackage != null)
-        {
-            if (existingPackage.Version == katziPackage.Metadata.Version)
-            {
-                Fail(katziPackage, null);
-                return new CommandResult(true, _prefix + $"Package '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}' has already been installed");
-            }
-        }
-
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
             PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
             foreach (string dependency in katziPackage.Metadata.Dependencies)
             {
-                InstallCommand installCommand = new(dependency, _force, _reinstall, "  | ");
+                InstallCommand installCommand = new(dependency, _force, false, _prefix + "  | ");
                 CommandResult installResult = installCommand.Execute();
 
                 if (!installResult.Ok)
                 {
+                    PrettyPrinter.Print(ErrorLevel.Error, _prefix + installResult.Description);
                     Fail(katziPackage, null);
                     return installResult;
+                }
+                else
+                {
+                    PrettyPrinter.Print(ErrorLevel.Yay, _prefix + "  | " + installResult.Description);
                 }
             }
         }
@@ -93,7 +105,6 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             if (wouldOverwrite != null)
             {
                 string description = _prefix + $"Installing '{_packageName}' would overwrite the following files (use --force to install anyway):";
-
 
                 foreach (string filePath in wouldOverwrite)
                 {
@@ -117,7 +128,7 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
         };
 
         PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Adding package to database");
-        long packageId = PackageDatabase.AddPackage(package);
+        long packageId = PackageDatabase.AddOrUpdatePackage(package);
         if (packageId == -1)
         {
             Fail(katziPackage, package);
@@ -177,7 +188,7 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
 
         katziPackage.Dispose();
 
-        return new CommandResult(true, "Package installed succesfully!");
+        return new CommandResult(true, "Package installed successfully!");
     }
 
     private readonly int RunScript(string script)

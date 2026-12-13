@@ -1,3 +1,4 @@
+using System.Formats.Tar;
 using Microsoft.Data.Sqlite;
 
 public static class PackageDatabase
@@ -150,6 +151,54 @@ public static class PackageDatabase
         return packageId;
     }
 
+    public static long AddOrUpdatePackage(Package package)
+    {
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return -1;
+
+        using var transaction = _connection!.BeginTransaction();
+        using var command = _connection.CreateCommand();
+        command.Transaction = transaction;
+
+        command.CommandText =
+        """
+        INSERT INTO packages (name, description, version, url, type)
+        VALUES ($name, $description, $version, $url, $type)
+        ON CONFLICT(name) DO UPDATE SET
+            description = excluded.description,
+            version     = excluded.version,
+            url         = excluded.url,
+            type        = excluded.type
+        RETURNING id;
+        """;
+
+        command.Parameters.AddWithValue("$name", package.Name);
+        command.Parameters.AddWithValue("$description", package.Description);
+        command.Parameters.AddWithValue("$version", package.Version);
+        command.Parameters.AddWithValue("$url", package.Url);
+        command.Parameters.AddWithValue("$type", package.Type);
+
+        long packageId;
+        try
+        {
+            packageId = (long)command.ExecuteScalar()!;
+
+            SetDependencies(packageId, package.Dependencies, transaction);
+            SetFiles(packageId, package.Files, transaction);
+
+            transaction.Commit();
+        }
+        catch (SqliteException ex)
+        {
+            transaction.Rollback();
+            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to add or update package (Name: {package.Name}, Version: {package.Version}): {ex.Message}");
+            return -1;
+        }
+
+        return packageId;
+    }
+
     public static void RemovePackage(Package package)
     {
         if (_connection == null)
@@ -199,54 +248,102 @@ public static class PackageDatabase
         }
     }
 
-    private static void SetDependencies(long packageId, string[] dependencies)
+    private static void SetDependencies(long packageId, string[] dependencies, SqliteTransaction? existingTransaction = null)
     {
         if (_connection == null)
             if (!TryInitDatabase())
                 return;
 
-        using var transaction = _connection!.BeginTransaction();
+        bool ownsTransaction = existingTransaction == null;
+        var transaction = existingTransaction ?? _connection!.BeginTransaction();
 
-        var command = _connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "INSERT INTO package_dependencies (package_id, dependency) VALUES ($packageId, $dependency)";
-
-        var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
-        var dependencyParam = command.Parameters.Add("$dependency", SqliteType.Text);
-
-        foreach (string dependency in dependencies)
+        try
         {
-            packageParam.Value = packageId;
-            dependencyParam.Value = dependency;
-            command.ExecuteNonQuery();
-        }
+            using (var delete = _connection!.CreateCommand())
+            {
+                delete.Transaction = transaction;
+                delete.CommandText = "DELETE FROM package_dependencies WHERE package_id = $packageId";
+                delete.Parameters.AddWithValue("$packageId", packageId);
+                delete.ExecuteNonQuery();
+            }
 
-        transaction.Commit();
+            using var command = _connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO package_dependencies (package_id, dependency) VALUES ($packageId, $dependency)";
+
+            var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
+            var dependencyParam = command.Parameters.Add("$dependency", SqliteType.Text);
+
+            foreach (string dependency in dependencies)
+            {
+                packageParam.Value = packageId;
+                dependencyParam.Value = dependency;
+                command.ExecuteNonQuery();
+            }
+
+            if (ownsTransaction)
+                transaction.Commit();
+        }
+        catch
+        {
+            if (ownsTransaction)
+                transaction.Rollback();
+            throw;
+        }
+        finally
+        {
+            if (ownsTransaction)
+                transaction.Dispose();
+        }
     }
 
-    private static void SetFiles(long packageId, string[] files)
+    private static void SetFiles(long packageId, string[] files, SqliteTransaction? existingTransaction = null)
     {
         if (_connection == null)
             if (!TryInitDatabase())
                 return;
 
-        using var transaction = _connection!.BeginTransaction();
+        bool ownsTransaction = existingTransaction == null;
+        var transaction = existingTransaction ?? _connection!.BeginTransaction();
 
-        var command = _connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "INSERT INTO package_files (package_id, file) VALUES ($packageId, $file)";
-
-        var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
-        var dependencyParam = command.Parameters.Add("$file", SqliteType.Text);
-
-        foreach (string file in files)
+        try
         {
-            packageParam.Value = packageId;
-            dependencyParam.Value = file;
-            command.ExecuteNonQuery();
-        }
+            using (var delete = _connection!.CreateCommand())
+            {
+                delete.Transaction = transaction;
+                delete.CommandText = "DELETE FROM package_files WHERE package_id = $packageId";
+                delete.Parameters.AddWithValue("$packageId", packageId);
+                delete.ExecuteNonQuery();
+            }
 
-        transaction.Commit();
+            using var command = _connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO package_files (package_id, file) VALUES ($packageId, $file)";
+
+            var packageParam = command.Parameters.Add("$packageId", SqliteType.Integer);
+            var fileParam = command.Parameters.Add("$file", SqliteType.Text);
+
+            foreach (string file in files)
+            {
+                packageParam.Value = packageId;
+                fileParam.Value = file;
+                command.ExecuteNonQuery();
+            }
+
+            if (ownsTransaction)
+                transaction.Commit();
+        }
+        catch
+        {
+            if (ownsTransaction)
+                transaction.Rollback();
+            throw;
+        }
+        finally
+        {
+            if (ownsTransaction)
+                transaction.Dispose();
+        }
     }
 
     public static List<string> GetPackageDependencies(long id)
