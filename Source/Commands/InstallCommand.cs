@@ -1,10 +1,9 @@
-using System.ComponentModel.Design;
 using System.Diagnostics;
 using Katzi.Package;
 
 namespace KatziPackageManager.Commands;
 
-public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
+public readonly struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
     private readonly string _packageName = packageName;
     private readonly bool _force = force;
@@ -24,23 +23,28 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             uninstallCommand.Execute();
         }
 
-        KatziPackage katziPackage = null!;
-
-        GetCommand getCommand = new(_packageName);
-        CommandResult getResult = getCommand.Execute();
+        KatziPackage? katziPackage = null;
 
         bool installFromKur = false;
 
-        if (getResult.Ok)
-        {
-            katziPackage = new(getCommand.File!, _packageName);
-            installFromKur = true;
-        }
-        else if (File.Exists(_packageName))
+        if (_packageName.EndsWith(".kpg") && File.Exists(_packageName))
         {
             string path = Path.GetFullPath(_packageName);
             katziPackage = new(path);
         }
+        else if (!_packageName.EndsWith(".kpg"))
+        {
+            installFromKur = true;
+
+            PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Downloading '{_packageName}.kpg'");
+
+            GetCommand getCommand = new(_packageName);
+            CommandResult getResult = getCommand.Execute();
+
+            if (getResult.Ok)
+                katziPackage = new(getCommand.File!, _packageName);
+        }
+
 
         if (katziPackage == null)
         {

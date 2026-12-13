@@ -12,7 +12,7 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
     public CommandResult Execute()
     {
         HttpClient client = new();
-        HttpResponseMessage response = null!;
+        HttpResponseMessage? response = null;
 
         string[] packages = [.. client.GetAsync("https://kur.katzi.org/api/list").Result.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty)];
 
