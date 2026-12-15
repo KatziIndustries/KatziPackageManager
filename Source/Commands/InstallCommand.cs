@@ -17,7 +17,6 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             return new CommandResult(false, "Installing a package requires root privileges");
         }
 
-
         if (_reinstall && PackageDatabase.GetPackage(_packageName) != null)
         {
             UninstallCommand uninstallCommand = new(_packageName, true, _prefix);
@@ -26,10 +25,6 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             if (!uninstallResult.Ok)
             {
                 return new CommandResult(false, uninstallResult.Description);
-            }
-            else
-            {
-                PrettyPrinter.Print(ErrorLevel.Info, uninstallResult.Description);
             }
         }
         else
@@ -53,8 +48,6 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
         {
             installFromKur = true;
 
-            PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Downloading '{_packageName}.kpg'");
-
             GetCommand getCommand = new(_packageName);
             CommandResult getResult = getCommand.Execute();
 
@@ -73,9 +66,16 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
 
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
+            bool anyDependencyNeededInstall = false;
+
             PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
             foreach (string dependency in katziPackage.Metadata.Dependencies)
             {
+                if (PackageDatabase.GetPackage(dependency) != null)
+                    continue;
+
+                anyDependencyNeededInstall = true;
+
                 InstallCommand installCommand = new(dependency, _force, false, _prefix + "  | ");
                 CommandResult installResult = installCommand.Execute();
 
@@ -85,11 +85,10 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
                     Fail(katziPackage, null);
                     return installResult;
                 }
-                else
-                {
-                    PrettyPrinter.Print(ErrorLevel.Yay, _prefix + "  | " + installResult.Description);
-                }
             }
+
+            if (!anyDependencyNeededInstall)
+                PrettyPrinter.Print(ErrorLevel.Yay, _prefix + "  | All dependencies have already been installed");
         }
 
         DirectoryInfo files = katziPackage.Files;
@@ -214,7 +213,7 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
         process.ErrorDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                PrettyPrinter.Print(ErrorLevel.Error, prefix + $"  | {e.Data}");
+                PrettyPrinter.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
         };
 
         process.BeginOutputReadLine();

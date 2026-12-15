@@ -33,22 +33,25 @@ public struct UninstallCommand(string packageName, bool force = false, string pr
             return new CommandResult(false, _prefix + "Uninstalling a package requires root privileges");
         }
 
-        PrettyPrinter.Print(ErrorLevel.Info, $"Uninstalling '{PackageName}'");
+        PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Uninstalling '{PackageName}'");
 
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Deleting files:");
-        foreach (var file in package.Files)
+        if (package.Files.Length > 0)
         {
-            try
+            PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Deleting files:");
+            foreach (var file in package.Files)
             {
-                PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"  - {file}");
+                try
+                {
+                    PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"  - {file}");
 
-                if (File.Exists(file))
-                    File.Delete(file);
-            }
-            catch (Exception ex)
-            {
-                PrettyPrinter.Print(ErrorLevel.Warning, $"Failed to delete file: {file}");
-                PrettyPrinter.Print(ErrorLevel.Warning, ex.Message);
+                    if (File.Exists(file))
+                        File.Delete(file);
+                }
+                catch (Exception ex)
+                {
+                    PrettyPrinter.Print(ErrorLevel.Warning, $"Failed to delete file: {file}");
+                    PrettyPrinter.Print(ErrorLevel.Warning, ex.Message);
+                }
             }
         }
 
