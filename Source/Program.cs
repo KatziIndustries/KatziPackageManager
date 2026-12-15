@@ -52,21 +52,9 @@ internal static class Program
                 }
                 break;
 
-            case InstallCommand installCommand:
-                PrettyPrinter.Print(errorLevel, result.Description);
-                break;
-
             case InfoCommand infoCommand:
                 if (result.Description != string.Empty)
                     PrettyPrinter.Print(errorLevel, result.Description);
-                break;
-
-            case UploadCommand uploadCommand:
-                PrettyPrinter.Print(errorLevel, result.Description);
-                break;
-
-            case UninstallCommand uninstallCommand:
-                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
 
             case GetCommand getCommand:
@@ -112,6 +100,10 @@ internal static class Program
 
             case ErrorCommand errorCommand:
                 PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
+                break;
+
+            default:
+                PrettyPrinter.Print(errorLevel, result.Description);
                 break;
         }
 

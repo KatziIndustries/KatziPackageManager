@@ -47,8 +47,8 @@ public static class Util
 
         for (int i = 0; i < version1.Count; i++)
         {
-            if (i > version2.Count)
-                return greater;
+            if (i > version2.Count - 1)
+                return true;
 
             if (version1[i] > version2[i])
             {
