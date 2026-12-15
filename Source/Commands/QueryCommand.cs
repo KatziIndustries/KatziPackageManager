@@ -2,16 +2,19 @@ using System.Net;
 using Katzi.Package;
 using KatziPackageManager.Commands;
 
-public struct QueryCommand(string packageName) : ICommand
+public struct QueryCommand(string packageName, HttpClient? client = null) : ICommand
 {
     public readonly string PackageName = packageName;
+    private HttpClient _client = client ?? null!;
 
     public HttpStatusCode StatusCode { get; private set; }
     public Metadata? Metadata { get; private set; }
 
     public CommandResult Execute()
     {
-        HttpClient _client = new();
+        if (_client == null)
+            _client = new();
+
         HttpResponseMessage response = _client.GetAsync($"https://kur.katzi.org/api/package/{PackageName}").Result;
 
         StatusCode = response.StatusCode;

@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Katzi.Package;
 using KatziPackageManager.Commands;
 using SQLitePCL;
 
@@ -12,6 +13,18 @@ internal static class Program
     public static void Main(string[] args)
     {
         InitSqlite();
+
+        //PackageDatabase.AddOrUpdatePackage(new Package()
+        //{
+        //    Version = "0.1.1",
+        //    Url = "",
+        //    Type = (long)KatziPackageType.Application,
+        //    Name = "KatziPackage",
+        //    Files = [],
+        //    Description = "lol",
+        //    Dependencies = [],
+        //});
+
         ICommand command = CliParser.Parse(args);
 
         CommandResult result = command.Execute();

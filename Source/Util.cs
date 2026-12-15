@@ -19,6 +19,53 @@ public static class Util
         return ms.ToArray();
     }
 
+    public static List<int> ExtractVersion(string versionString)
+    {
+        List<int> denominators = [];
+
+        StringBuilder sb = new();
+        for (int i = 0; i < versionString.Length; i++)
+        {
+            if (versionString[i] != '.')
+                sb.Append(versionString[i]);
+            else
+            {
+                denominators.Add(int.Parse(sb.ToString()));
+                sb.Clear();
+            }
+        }
+
+        denominators.Add(int.Parse(sb.ToString()));
+        sb.Clear();
+
+        return denominators;
+    }
+
+    public static bool VersionIsGreater(List<int> version1, List<int> version2)
+    {
+        bool greater = false;
+
+        for (int i = 0; i < version1.Count; i++)
+        {
+            if (i > version2.Count)
+                return greater;
+
+            if (version1[i] > version2[i])
+            {
+                greater = true;
+                break;
+            }
+            else if (version1[i] < version2[i])
+            {
+                break;
+            }
+            else if (version1[i] == version2[i])
+                continue;
+        }
+
+        return greater;
+    }
+
     public static string MetadataToString(Metadata metadata)
     {
         string data =
