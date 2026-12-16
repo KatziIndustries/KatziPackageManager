@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using Katzi.Package;
 using KatziPackageManager.Commands;
@@ -124,5 +125,16 @@ public static class Util
             foreach (string missingRequired in verifyCommand.MissingMetadata)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
         }
+    }
+
+    public static string? GetArchitectureString()
+    {
+        return RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.X64 => "x86_64",
+            Architecture.Arm64 => "aarch64",
+
+            _ => null
+        };
     }
 }

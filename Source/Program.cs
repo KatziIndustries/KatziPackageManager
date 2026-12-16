@@ -67,11 +67,11 @@ internal static class Program
 
             case QueryCommand queryCommand:
                 if (!result.Ok)
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Failed to query package metadata: {queryCommand.StatusCode}");
-                else if (queryCommand.Metadata != null)
-                    PrettyPrinter.Print(ErrorLevel.Info, Util.MetadataToString(queryCommand.Metadata));
+                    PrettyPrinter.Print(errorLevel, result.Description);
+                else if (queryCommand.PackageNameFull != null)
+                    PrettyPrinter.Print(ErrorLevel.Info, queryCommand.PackageNameFull);
                 else
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Metadata is null somehow");
+                    PrettyPrinter.Print(ErrorLevel.Error, $"Stuff is null somehow");
                 break;
 
             case ListCommand listCommand:

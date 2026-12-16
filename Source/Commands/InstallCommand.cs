@@ -3,9 +3,9 @@ using Katzi.Package;
 
 namespace KatziPackageManager.Commands;
 
-public readonly struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
+public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
-    private readonly string _packageName = packageName;
+    private string PackageName = packageName;
     private readonly bool _force = force;
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
@@ -17,9 +17,17 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             return new CommandResult(false, "Installing a package requires root privileges");
         }
 
-        if (_reinstall && PackageDatabase.GetPackage(_packageName) != null)
+        QueryCommand versionQuery = new(PackageName);
+        versionQuery.Execute();
+
+        if (versionQuery.PackageNameFull == null)
+            return new CommandResult(false, "No fitting package version found");
+
+        PackageName = versionQuery.PackageNameFull;
+
+        if (_reinstall && PackageDatabase.GetPackage(PackageName) != null)
         {
-            UninstallCommand uninstallCommand = new(_packageName, true, _prefix);
+            UninstallCommand uninstallCommand = new(PackageName, true, _prefix);
             CommandResult uninstallResult = uninstallCommand.Execute();
 
             if (!uninstallResult.Ok)
@@ -29,9 +37,9 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
         }
         else
         {
-            Package? existingPackage = PackageDatabase.GetPackage(_packageName); if (existingPackage != null)
+            Package? existingPackage = PackageDatabase.GetPackage(PackageName); if (existingPackage != null)
             {
-                return new CommandResult(true, $"Package '{_packageName}' has already been installed");
+                return new CommandResult(true, $"Package '{PackageName}' has already been installed");
             }
         }
 
@@ -39,26 +47,26 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
 
         bool installFromKur = false;
 
-        if (_packageName.EndsWith(".kpg") && File.Exists(_packageName))
+        if (PackageName.EndsWith(".kpg") && File.Exists(PackageName))
         {
-            string path = Path.GetFullPath(_packageName);
+            string path = Path.GetFullPath(PackageName);
             katziPackage = new(path);
         }
-        else if (!_packageName.EndsWith(".kpg"))
+        else if (!PackageName.EndsWith(".kpg"))
         {
             installFromKur = true;
 
-            GetCommand getCommand = new(_packageName);
+            GetCommand getCommand = new(PackageName);
             CommandResult getResult = getCommand.Execute();
 
             if (getResult.Ok)
-                katziPackage = new(getCommand.File!, _packageName);
+                katziPackage = new(getCommand.File!, PackageName);
         }
 
 
         if (katziPackage == null)
         {
-            return new CommandResult(false, $"Failed to find package '{_packageName}'");
+            return new CommandResult(false, $"Failed to find package '{PackageName}'");
         }
 
         PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
@@ -103,7 +111,7 @@ public readonly struct InstallCommand(string packageName, bool force = false, bo
             List<string>? wouldOverwrite = WouldOverwrite(fileInfos);
             if (wouldOverwrite != null)
             {
-                string description = _prefix + $"Installing '{_packageName}' would overwrite the following files (use --force to install anyway):";
+                string description = _prefix + $"Installing '{PackageName}' would overwrite the following files (use --force to install anyway):";
 
                 foreach (string filePath in wouldOverwrite)
                 {

@@ -29,7 +29,6 @@ public static class CliParser
         Options:
             -r, --reinstall         Reinstall the package if its already installed.
             -f, --force             Overwrite all already existing files that are in the way
-            
     
     uninstall <package name> [-f, --force]
         Remove an installed package.
@@ -38,11 +37,8 @@ public static class CliParser
     update
         Updates installed packages if there are updates available.
     
-    info <package name>
-        Show details of a locally installed package.
-    
-    query <package name>
-        Show details of a package in the kur.
+    info <package name> [-k, --kur]
+        Show details of a locally installed (or in the kur when -k is set) package.
     
     get <package name> [-o <output dir>]
         Download a .kpg from the kur without installing it.
@@ -99,7 +95,7 @@ public static class CliParser
 
             case "info":
                 if (args.Length > 1)
-                    return new InfoCommand(args[1]);
+                    return new InfoCommand(args[1], GetPositionalParameter(["-k", "--kur"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
@@ -110,7 +106,7 @@ public static class CliParser
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             case "list":
-                return new ListCommand(args.Contains("--installed") || args.Contains("-i"));
+                return new ListCommand(GetPositionalParameter(["-i", "--installed"], args));
 
             case "uninstall":
                 if (args.Length > 1)
@@ -121,12 +117,6 @@ public static class CliParser
             case "get":
                 if (args.Length > 1)
                     return new GetCommand(args[1], GetPositionalParameterString(["-o"], args));
-                else
-                    return new ErrorCommand(ErrorLevel.Error, "No package specified");
-
-            case "query":
-                if (args.Length > 1)
-                    return new QueryCommand(args[1]);
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

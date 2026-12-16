@@ -16,12 +16,12 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
 
         string[] packages = [.. client.GetAsync("https://kur.katzi.org/api/list").Result.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty)];
 
-        if (!packages.Contains(PackageName))
+        if (!packages.Contains(PackageName[0..PackageName.IndexOf('-')]))
             return new CommandResult(false, $"Package '{PackageName}' doesn't exist in the kur");
 
         try
         {
-            response = client.GetAsync($"https://kur.katzi.org/package/{PackageName}/katzipackage").Result;
+            response = client.GetAsync($"https://kur.katzi.org/api/package/{PackageName}").Result;
         }
         catch (Exception ex)
         {
