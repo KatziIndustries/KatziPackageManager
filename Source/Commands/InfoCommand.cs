@@ -14,7 +14,7 @@ public struct InfoCommand(string packageName) : ICommand
         PrettyPrinter.Print(ErrorLevel.Info, $"{package.Name}:");
         PrettyPrinter.Print(ErrorLevel.Info, $" Version: {package.Version}");
         PrettyPrinter.Print(ErrorLevel.Info, $" Description: {package.Description}");
-        PrettyPrinter.Print(ErrorLevel.Info, $" Type: {(Katzi.Package.KatziPackageType)package.Type}");
+        PrettyPrinter.Print(ErrorLevel.Info, $" Type: {(Katzi.Package.PackageType)package.Type}");
         PrettyPrinter.Print(ErrorLevel.Info, $" Url: {package.Url}");
 
         if (package.Dependencies.Length > 0)

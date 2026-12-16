@@ -116,5 +116,13 @@ public static class Util
             foreach (string missingRequired in verifyCommand.UnknownFiles)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
         }
+
+        if (verifyCommand.MissingMetadata.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Error, "Missing Metadata:");
+
+            foreach (string missingRequired in verifyCommand.MissingMetadata)
+                PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
+        }
     }
 }
