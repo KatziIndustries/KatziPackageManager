@@ -1,0 +1,8 @@
+Package: kpm
+Version: 1.1.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.31), libsqlite3-0
+Maintainer: AaronoLW <aaron@katzi.org>
+Description: A manager for katzi packages

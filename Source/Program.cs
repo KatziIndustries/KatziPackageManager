@@ -6,25 +6,13 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "1.0.0";
+    public const string VERSION = "1.1.0";
 
     public const string DataPath = "/usr/share/kpm";
 
     public static void Main(string[] args)
     {
         InitSqlite();
-
-        //PackageDatabase.AddOrUpdatePackage(new Package()
-        //{
-        //    Version = "0.1.1",
-        //    Url = "",
-        //    Type = (long)KatziPackageType.Application,
-        //    Name = "KatziPackage",
-        //    Files = [],
-        //    Description = "lol",
-        //    Dependencies = [],
-        //});
-
         ICommand command = CliParser.Parse(args);
 
         CommandResult result = command.Execute();
