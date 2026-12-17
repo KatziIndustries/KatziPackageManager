@@ -14,6 +14,9 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
         HttpClient client = new();
         HttpResponseMessage? response = null;
 
+        if (PackageName.LastIndexOf('-') != 0)
+            PackageName = PackageName[0..PackageName.LastIndexOf('-')];
+
         string[] packages = [.. client.GetAsync("https://kur.katzi.org/api/list").Result.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty)];
 
         if (!packages.Contains(PackageName))

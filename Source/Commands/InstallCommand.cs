@@ -69,6 +69,8 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (getResult.Ok)
                 katziPackage = new(getCommand.File!, PackageName);
+            else
+                return getResult;
         }
 
 
