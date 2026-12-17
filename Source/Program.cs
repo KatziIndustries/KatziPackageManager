@@ -89,11 +89,11 @@ internal static class Program
             case ListCommand listCommand:
                 if (listCommand.Packages.Count > 0)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Info, listCommand.Kur ? "Installed packages:" : "Available packages in the kur:");
+                    PrettyPrinter.Print(ErrorLevel.Info, !listCommand.Kur ? "Installed packages:" : "Available packages in the kur:");
                     List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
 
                     foreach (string package in listCommand.Packages)
-                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && !listCommand.Kur) ? " (Installed)" : ""));
+                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && listCommand.Kur) ? " (Installed)" : ""));
                 }
                 else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (listCommand.Kur ? " locally" : " in the kur"));
                 break;

@@ -3,7 +3,7 @@ using KatziPackageManager.Commands;
 
 public struct GetCommand(string packageName, string? outputDir = null) : ICommand
 {
-    public readonly string PackageName = packageName;
+    public string PackageName = packageName;
     public readonly string? OutputDir = outputDir;
 
     public Stream? File { get; private set; }
@@ -16,12 +16,19 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
 
         string[] packages = [.. client.GetAsync("https://kur.katzi.org/api/list").Result.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty)];
 
-        if (!packages.Contains(PackageName[0..PackageName.IndexOf('-')]))
+        if (!packages.Contains(PackageName))
             return new CommandResult(false, $"Package '{PackageName}' doesn't exist in the kur");
 
         try
         {
-            response = client.GetAsync($"https://kur.katzi.org/api/package/{PackageName}").Result;
+            QueryCommand query = new(PackageName);
+            query.Execute();
+
+            if (query.PackageNameFull == null)
+                throw new Exception($"No package version available for {Util.GetArchitectureString()}");
+
+            response = client.GetAsync($"https://kur.katzi.org/api/package/{query.PackageNameFull}").Result;
+            PackageName = query.PackageNameFull;
         }
         catch (Exception ex)
         {

@@ -17,14 +17,6 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             return new CommandResult(false, "Installing a package requires root privileges");
         }
 
-        QueryCommand versionQuery = new(PackageName);
-        versionQuery.Execute();
-
-        if (versionQuery.PackageNameFull == null)
-            return new CommandResult(false, "No fitting package version found");
-
-        PackageName = versionQuery.PackageNameFull;
-
         if (_reinstall && PackageDatabase.GetPackage(PackageName) != null)
         {
             UninstallCommand uninstallCommand = new(PackageName, true, _prefix);
@@ -37,7 +29,8 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         }
         else
         {
-            Package? existingPackage = PackageDatabase.GetPackage(PackageName); if (existingPackage != null)
+            Package? existingPackage = PackageDatabase.GetPackage(PackageName);
+            if (existingPackage != null)
             {
                 return new CommandResult(true, $"Package '{PackageName}' has already been installed");
             }
@@ -47,14 +40,29 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         bool installFromKur = false;
 
-        if (PackageName.EndsWith(".kpg") && File.Exists(PackageName))
+        if (PackageName.EndsWith(".kpg"))
         {
-            string path = Path.GetFullPath(PackageName);
-            katziPackage = new(path);
+            if (File.Exists(PackageName))
+            {
+                string path = Path.GetFullPath(PackageName);
+                katziPackage = new(path);
+            }
+            else
+            {
+                return new CommandResult(false, $"Failed to find file at '{PackageName}'");
+            }
         }
         else if (!PackageName.EndsWith(".kpg"))
         {
             installFromKur = true;
+
+            QueryCommand versionQuery = new(PackageName);
+            versionQuery.Execute();
+
+            if (versionQuery.PackageNameFull == null)
+                return new CommandResult(false, $"No package version found for {Util.GetArchitectureString}");
+
+            PackageName = versionQuery.PackageNameFull;
 
             GetCommand getCommand = new(PackageName);
             CommandResult getResult = getCommand.Execute();

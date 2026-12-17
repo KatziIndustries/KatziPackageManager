@@ -66,7 +66,7 @@ public static class CliParser
 
         string[] argsWithoutFlags = args.Where(s => !s.StartsWith("-") && !s.StartsWith("--")).ToArray();
 
-        switch (argsWithoutFlags[0])
+        switch (args[0])
         {
             case "-h" or "--help":
                 return new ErrorCommand(ErrorLevel.Info, UsageText);
