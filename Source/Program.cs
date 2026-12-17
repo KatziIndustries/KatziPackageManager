@@ -14,16 +14,16 @@ internal static class Program
     {
         InitSqlite();
 
-        PackageDatabase.AddOrUpdatePackage(new()
-        {
-            Dependencies = [],
-            Description = "KKatzi",
-            Files = ["/usr/bin/miau"],
-            Name = "KatziPackage",
-            Type = (long)PackageType.Application,
-            Url = "httdawijkdjklaw",
-            Version = "0.0.1",
-        });
+        //PackageDatabase.AddOrUpdatePackage(new()
+        //{
+        //    Dependencies = [],
+        //    Description = "KKatzi",
+        //    Files = ["/usr/bin/miau"],
+        //    Name = "KatziPackage",
+        //    Type = (long)PackageType.Application,
+        //    Url = "httdawijkdjklaw",
+        //    Version = "0.0.1",
+        //});
 
         ICommand command = CliParser.Parse(args);
 
