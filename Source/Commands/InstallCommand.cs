@@ -6,7 +6,7 @@ namespace KatziPackageManager.Commands;
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
     private string PackageName = packageName;
-    private readonly bool _force = force;
+    private bool _force = force;
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
 
@@ -111,15 +111,25 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             List<string>? wouldOverwrite = WouldOverwrite(fileInfos);
             if (wouldOverwrite != null)
             {
-                string description = _prefix + $"Installing '{PackageName}' would overwrite the following files (use --force to install anyway):";
+                string description = _prefix + $"Installing '{PackageName}' would overwrite the following files (use --force to skip user verification):";
 
                 foreach (string filePath in wouldOverwrite)
                 {
                     description += $"\n{_prefix} - {filePath}";
                 }
 
-                Fail(katziPackage, null);
-                return new CommandResult(false, description);
+                PrettyPrinter.Print(ErrorLevel.Error, description);
+
+                PrettyPrinter.Write(ErrorLevel.Info, _prefix + "Overwrite anyway? [y/N]: ");
+                string? response = Console.ReadLine();
+
+                if (response == null || response == string.Empty || response.ToLower() != "y")
+                {
+                    Fail(katziPackage, null);
+                    return new CommandResult(false, $"Couldn't install '{PackageName}', failed to copy files");
+                }
+
+                _force = true;
             }
         }
 

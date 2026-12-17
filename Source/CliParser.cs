@@ -44,9 +44,9 @@ public static class CliParser
         Download a .kpg from the kur without installing it.
         Output defaults to the current directory.
     
-    list [-i, --installed]
-        List packages in the kur.
-        With -i, list locally installed packages instead.
+    list [-k, --kur]
+        List installed packages.
+        With -k, list packages in the kur instead.
     
     General options:
         -h, --help       Show this help
@@ -64,7 +64,9 @@ public static class CliParser
         if (args.Length == 0)
             return new ErrorCommand(ErrorLevel.Info, UsageText);
 
-        switch (args[0])
+        string[] argsWithoutFlags = args.Where(s => !s.StartsWith("-") && !s.StartsWith("--")).ToArray();
+
+        switch (argsWithoutFlags[0])
         {
             case "-h" or "--help":
                 return new ErrorCommand(ErrorLevel.Info, UsageText);
@@ -73,50 +75,50 @@ public static class CliParser
                 return new ErrorCommand(ErrorLevel.Info, $"KatziPackageManager {Program.VERSION}");
 
             case "verify":
-                if (args.Length > 1)
-                    return new VerifyCommand(Path.GetFullPath(args[1]));
+                if (argsWithoutFlags.Length > 1)
+                    return new VerifyCommand(Path.GetFullPath(argsWithoutFlags[1]));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No directory specified");
 
             case "build":
-                if (args.Length > 1)
+                if (argsWithoutFlags.Length > 1)
                 {
                     string? outputDir = GetPositionalParameterString(["-o"], args);
-                    return new BuildCommand(Path.GetFullPath(args[1]), outputDir == null ? null : Path.GetFullPath(outputDir));
+                    return new BuildCommand(Path.GetFullPath(argsWithoutFlags[1]), outputDir == null ? null : Path.GetFullPath(outputDir));
                 }
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No directory specified");
 
             case "install":
-                if (args.Length > 1)
-                    return new InstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
+                if (argsWithoutFlags.Length > 1)
+                    return new InstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             case "info":
-                if (args.Length > 1)
-                    return new InfoCommand(args[1], GetPositionalParameter(["-k", "--kur"], args));
+                if (argsWithoutFlags.Length > 1)
+                    return new InfoCommand(argsWithoutFlags[1], GetPositionalParameter(["-k", "--kur"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             case "upload":
-                if (args.Length > 1)
-                    return new UploadCommand(Path.GetFullPath(args[1]));
+                if (argsWithoutFlags.Length > 1)
+                    return new UploadCommand(Path.GetFullPath(argsWithoutFlags[1]));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             case "list":
-                return new ListCommand(GetPositionalParameter(["-i", "--installed"], args));
+                return new ListCommand(GetPositionalParameter(["-k", "--kur"], args));
 
             case "uninstall":
-                if (args.Length > 1)
-                    return new UninstallCommand(args[1], GetPositionalParameter(["-f", "--force"], args));
+                if (argsWithoutFlags.Length > 1)
+                    return new UninstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
             case "get":
-                if (args.Length > 1)
-                    return new GetCommand(args[1], GetPositionalParameterString(["-o"], args));
+                if (argsWithoutFlags.Length > 1)
+                    return new GetCommand(argsWithoutFlags[1], GetPositionalParameterString(["-o"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

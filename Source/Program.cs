@@ -6,13 +6,25 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "1.1.0";
+    public const string VERSION = "1.2.0";
 
     public const string DataPath = "/usr/share/kpm";
 
     public static void Main(string[] args)
     {
         InitSqlite();
+
+        PackageDatabase.AddOrUpdatePackage(new()
+        {
+            Dependencies = [],
+            Description = "KKatzi",
+            Files = ["/usr/bin/miau"],
+            Name = "KatziPackage",
+            Type = (long)PackageType.Application,
+            Url = "httdawijkdjklaw",
+            Version = "0.0.1",
+        });
+
         ICommand command = CliParser.Parse(args);
 
         CommandResult result = command.Execute();
@@ -42,7 +54,7 @@ internal static class Program
 
             case InfoCommand infoCommand:
                 if (result.Description != string.Empty)
-                    PrettyPrinter.Print(errorLevel, result.Description);
+                    PrettyPrinter.Print(ErrorLevel.Info, result.Description);
                 break;
 
             case GetCommand getCommand:
@@ -77,13 +89,13 @@ internal static class Program
             case ListCommand listCommand:
                 if (listCommand.Packages.Count > 0)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Info, listCommand.Local ? "Installed packages:" : "Available packages in the kur:");
+                    PrettyPrinter.Print(ErrorLevel.Info, listCommand.Kur ? "Installed packages:" : "Available packages in the kur:");
                     List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
 
                     foreach (string package in listCommand.Packages)
-                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && !listCommand.Local) ? " (Installed)" : ""));
+                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && !listCommand.Kur) ? " (Installed)" : ""));
                 }
-                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (listCommand.Local ? " locally" : " in the kur"));
+                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (listCommand.Kur ? " locally" : " in the kur"));
                 break;
 
             case ErrorCommand errorCommand:

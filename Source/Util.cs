@@ -75,6 +75,7 @@ public static class Util
          Description: {metadata.Description}
          Type: {metadata.Type}
          Url: {metadata.Url}
+         Architecture: {metadata.Architecture}
         """;
 
         if (metadata.Dependencies.Length > 0)

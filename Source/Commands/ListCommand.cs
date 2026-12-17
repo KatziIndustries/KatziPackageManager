@@ -1,13 +1,13 @@
 using KatziPackageManager.Commands;
 
-public struct ListCommand(bool local = false) : ICommand
+public struct ListCommand(bool kur = false) : ICommand
 {
-    public readonly bool Local = local;
+    public readonly bool Kur = kur;
     public List<string> Packages { get; private set; } = [];
 
     public CommandResult Execute()
     {
-        if (Local)
+        if (!Kur)
         {
             List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
 

@@ -26,7 +26,7 @@ public struct QueryCommand(string packageName, HttpClient? client = null) : ICom
         if (response.StatusCode != HttpStatusCode.OK)
             return new CommandResult(false, $"Failed to query package versions/architectures: {response.StatusCode}");
 
-        string[] fulls = response.Content.ReadAsStringAsync().Result.Split('\n').ToArray();
+        string[] fulls = response.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty).ToArray();
 
         if (fulls.Length == 0)
             return new CommandResult(false, $"Package '{PackageName} has no versions'");
