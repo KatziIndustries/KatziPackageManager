@@ -95,7 +95,7 @@ internal static class Program
                     foreach (string package in listCommand.Packages)
                         PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && listCommand.Kur) ? " (Installed)" : ""));
                 }
-                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (listCommand.Kur ? " locally" : " in the kur"));
+                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (!listCommand.Kur ? " locally" : " in the kur"));
                 break;
 
             case ErrorCommand errorCommand:
