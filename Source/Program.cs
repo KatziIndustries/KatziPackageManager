@@ -6,7 +6,7 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "1.2.0";
+    public const string VERSION = "1.2.1";
 
     public const string DataPath = "/usr/share/kpm";
 

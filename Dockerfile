@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# docker build --target export --output type=local,dest=./dist .
 FROM ubuntu:20.04 AS build   
 ARG DEBIAN_FRONTEND=noninteractive
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \

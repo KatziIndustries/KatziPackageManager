@@ -51,7 +51,7 @@ public struct QueryCommand(string packageName, HttpClient? client = null) : ICom
 
         foreach (string full in versions)
         {
-            string versionString = full[0..full.IndexOf(':')];
+            string versionString = full[0..full.LastIndexOf(':')];
 
             List<int> version = Util.ExtractVersion(versionString);
             List<string> architectures = full[(full.LastIndexOf(':') + 1)..full.Length].Split('|').ToList();

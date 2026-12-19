@@ -17,10 +17,6 @@
 
     <AssemblyName>kpm</AssemblyName>
   </PropertyGroup>
-  
-  <PropertyGroup>
-      <Portable>false</Portable>
-  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="KatziPackage" Version="1.1.1" />
