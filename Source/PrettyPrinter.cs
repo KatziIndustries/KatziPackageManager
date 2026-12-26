@@ -16,9 +16,9 @@ public static class PrettyPrinter
         switch (errorLevel)
         {
             case ErrorLevel.Info: Write(ConsoleColor.White, message); break;
-            case ErrorLevel.Warning: Write(ConsoleColor.DarkYellow, message); break;
+            case ErrorLevel.Warning: Write(ConsoleColor.Yellow, message); break;
             case ErrorLevel.Error: Write(ConsoleColor.Red, message); break;
-            case ErrorLevel.Yay: Write(ConsoleColor.DarkGreen, message); break;
+            case ErrorLevel.Yay: Write(ConsoleColor.Green, message); break;
         }
     }
 
