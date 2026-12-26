@@ -207,7 +207,6 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (exitCode != 0)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, _prefix + "Failed to run post-install script");
                 Fail(katziPackage, package);
                 return new CommandResult(false, "Failed to run post-install script");
             }
@@ -259,10 +258,15 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
     private void Fail(KatziPackage katzipackage, Package? package)
     {
+        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Cleaning up...");
+
         katzipackage.Dispose();
 
         if (package != null)
-            PackageDatabase.RemovePackage(package);
+        {
+            UninstallCommand uninstallCommand = new(package.Name);
+            uninstallCommand.Execute();
+        }
     }
 
     private List<FileInfo> GetAllFileInfos(DirectoryInfo directoryInfo)
