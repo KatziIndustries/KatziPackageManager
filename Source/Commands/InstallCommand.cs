@@ -5,7 +5,7 @@ namespace KatziPackageManager.Commands;
 
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
-    private string PackageName = packageName;
+    public string PackageName { get; private set; } = packageName;
     private bool _force = force;
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
@@ -52,7 +52,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                 return new CommandResult(false, $"Failed to find file at '{PackageName}'");
             }
         }
-        else if (!PackageName.EndsWith(".kpg"))
+        else
         {
             installFromKur = true;
 
