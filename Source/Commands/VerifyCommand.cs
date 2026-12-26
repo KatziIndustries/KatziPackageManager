@@ -18,7 +18,7 @@ public struct VerifyCommand(string packageDirPath) : ICommand
         UnknownFiles = KatziPackager.GetUnknownFiles(PackageDirPath);
         MissingMetadata = Metadata.GetMissingEntries(File.ReadAllText(Path.Combine(PackageDirPath, "metadata"))).ToArray();
 
-        bool ok = (MissingRequiredFiles.Length == 0) && (UnknownFiles.Length == 0);
+        bool ok = (MissingRequiredFiles.Length == 0) && (UnknownFiles.Length == 0) && (MissingMetadata.Length == 0);
 
         return new CommandResult(ok, ok ? "Package is katzi certified! :3" : "Package is not katzi certified 3:");
     }
