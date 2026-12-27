@@ -6,13 +6,18 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "1.2.1";
+    public const string VERSION = "1.2.2";
 
     public const string DataPath = "/usr/share/kpm";
 
     public static int Main(string[] args)
     {
         InitSqlite();
+
+        if (Environment.IsPrivilegedProcess)
+        {
+            PackageDatabase.TryInitDatabase();
+        }
 
         //PackageDatabase.AddOrUpdatePackage(new()
         //{

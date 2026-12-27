@@ -93,29 +93,29 @@ public static class Util
 
     public static void PrintVerify(VerifyCommand verifyCommand)
     {
-        if (verifyCommand.MissingRequiredFiles.Length > 0)
+        if (verifyCommand.Report.MissingRequired.Length > 0)
         {
             PrettyPrinter.Print(ErrorLevel.Error, "Missing required files:");
 
-            foreach (string missingRequired in verifyCommand.MissingRequiredFiles)
+            foreach (string missingRequired in verifyCommand.Report.MissingRequired)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
         }
         else PrettyPrinter.Print(ErrorLevel.Yay, "All required files found");
 
-        if (verifyCommand.MissingOptionalFiles.Length > 0)
+        if (verifyCommand.Report.MissingOptional.Length > 0)
         {
             PrettyPrinter.Print(ErrorLevel.Warning, "Missing optional files:");
 
-            foreach (string missingRequired in verifyCommand.MissingOptionalFiles)
+            foreach (string missingRequired in verifyCommand.Report.MissingOptional)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
         }
         else PrettyPrinter.Print(ErrorLevel.Yay, "All optional files found");
 
-        if (verifyCommand.UnknownFiles.Length > 0)
+        if (verifyCommand.Report.UnknownFiles.Length > 0)
         {
             PrettyPrinter.Print(ErrorLevel.Error, "Unknown files:");
 
-            foreach (string missingRequired in verifyCommand.UnknownFiles)
+            foreach (string missingRequired in verifyCommand.Report.UnknownFiles)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
         }
 
@@ -125,6 +125,20 @@ public static class Util
 
             foreach (string missingRequired in verifyCommand.MissingMetadata)
                 PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
+        }
+
+        if (verifyCommand.Report.CriticalErrors.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Error, "Critical errors:");
+            foreach (string critical in verifyCommand.Report.CriticalErrors)
+                PrettyPrinter.Print(ErrorLevel.Info, $" - {critical}");
+        }
+
+        if (verifyCommand.Report.NonCriticalErrors.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Warning, "Non-critical errors:");
+            foreach (string critical in verifyCommand.Report.NonCriticalErrors)
+                PrettyPrinter.Print(ErrorLevel.Info, $" - {critical}");
         }
     }
 

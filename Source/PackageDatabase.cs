@@ -8,7 +8,7 @@ public static class PackageDatabase
 
     public static List<Package> Packages => GetPackages();
 
-    private static bool TryInitDatabase()
+    public static bool TryInitDatabase()
     {
         try
         {
@@ -25,7 +25,7 @@ public static class PackageDatabase
                 name TEXT NOT NULL UNIQUE,
                 description TEXT NOT NULL,
                 version TEXT NOT NULL,
-                url TEXT NOT NULL,
+                url TEXT,
                 type INTEGER NOT NULL
             );
             
@@ -41,6 +41,8 @@ public static class PackageDatabase
             """;
 
             command.ExecuteNonQuery();
+
+            Migrator.Migrate(DatabasePath);
 
             return true;
         }
