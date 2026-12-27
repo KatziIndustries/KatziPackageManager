@@ -10,7 +10,7 @@ internal static class Program
 
     public const string DataPath = "/usr/share/kpm";
 
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         InitSqlite();
 
@@ -108,6 +108,8 @@ internal static class Program
         }
 
         PackageDatabase.Close();
+
+        return result.Ok ? 0 : 1;
     }
 
     private static void InitSqlite()
