@@ -21,7 +21,7 @@ public struct InfoCommand(string packageName, bool kur, HttpClient? client = nul
 
             PrettyPrinter.Print(ErrorLevel.Info, $"{package.Name} {package.Version}:");
             PrettyPrinter.Print(ErrorLevel.Info, $" Description: {package.Description}");
-            PrettyPrinter.Print(ErrorLevel.Info, $" Type: {(Katzi.Package.PackageType)package.Type}");
+            PrettyPrinter.Print(ErrorLevel.Info, $" Type: {(PackageType)package.Type}");
             PrettyPrinter.Print(ErrorLevel.Info, $" Url: {package.Url}");
 
             if (package.Dependencies.Length > 0)

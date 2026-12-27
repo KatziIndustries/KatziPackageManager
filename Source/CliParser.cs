@@ -6,52 +6,54 @@ public static class CliParser
     private const string UsageText =
     """
     KatziPackageManager - The Katzi Package Manager :P
-    
+
     Usage:
         kpm <command> [arguments] [options]
-    
+
     The "kur" is the remote package repository.
-    
+
     build <directory> [-o <output dir>]
         Build a .kpg from a directory.
         Output defaults to the current directory.
-    
+
     verify <directory>
         Check whether a directory can be built as a .kpg.
-    
+
     upload <package path>
         Upload a .kpg file to the kur.
-    
+
     install <package name | path to .kpg>... [options]
         Install packages from the kur (by name) or from local .kpg files.
         Arguments ending in .kpg are treated as file paths.
-    
+
         Options:
             -r, --reinstall         Reinstall the package if its already installed.
-            -f, --force             Overwrite all already existing files that are in the way
-    
-    uninstall <package name> [-f, --force]
-        Remove an installed package.
-        When --force is set, the package gets removed even if another package depends on it.
+            -f, --force             Overwrite all already existing files that are in the way.
 
+    uninstall <package name>... [options]
+        Remove an installed package.
+
+        Options:
+            -d, --dependencies      Also remove all dependencies recursively (by force if --force is set).
+            -f, --force             Remove the package even if another package depends on it.
     update
         Updates installed packages if there are updates available.
-    
+
     info <package name> [-k, --kur]
         Show details of a locally installed (or in the kur when -k is set) package.
-    
+
     get <package name> [-o <output dir>]
         Download a .kpg from the kur without installing it.
         Output defaults to the current directory.
-    
+
     list [-k, --kur]
         List installed packages.
         With -k, list packages in the kur instead.
-    
+
     General options:
         -h, --help       Show this help
         -v, --version    Show version
-    
+
     Examples:
         kpm build ./MyPackage -o ./out
         kpm install MyPackage
@@ -112,7 +114,7 @@ public static class CliParser
 
             case "uninstall":
                 if (argsWithoutFlags.Length > 1)
-                    return new UninstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args));
+                    return new UninstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-d", "--dependencies"], args));
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

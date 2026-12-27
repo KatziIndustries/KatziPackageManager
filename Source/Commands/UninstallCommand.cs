@@ -1,10 +1,11 @@
 using KatziPackageManager.Commands;
 
-public struct UninstallCommand(string packageName, bool force = false, string prefix = "") : ICommand
+public struct UninstallCommand(string packageName, bool force = false, bool dependencies = false, string prefix = "") : ICommand
 {
     public readonly string PackageName = packageName;
     private readonly string _prefix = prefix;
     private readonly bool _force = force;
+    private readonly bool _dependencies = dependencies;
 
     public CommandResult Execute()
     {
@@ -56,6 +57,22 @@ public struct UninstallCommand(string packageName, bool force = false, string pr
         }
 
         PackageDatabase.RemovePackage(package);
+
+        if (_dependencies && package.Dependencies.Length > 0)
+        {
+            PrettyPrinter.Print(ErrorLevel.Info, "Trying to uninstall dependencies:");
+
+            foreach (string dependency in package.Dependencies)
+            {
+                UninstallCommand uninstallCommand = new(dependency, _force, true, _prefix + "  | ");
+                CommandResult uninstallResult = uninstallCommand.Execute();
+
+                if (!uninstallResult.Ok)
+                {
+                    PrettyPrinter.Print(ErrorLevel.Error, uninstallResult.Description);
+                }
+            }
+        }
 
         return new CommandResult(true, "Uninstalled package");
     }

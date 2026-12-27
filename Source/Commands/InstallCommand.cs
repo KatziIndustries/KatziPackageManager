@@ -19,7 +19,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (_reinstall && PackageDatabase.GetPackage(PackageName) != null)
         {
-            UninstallCommand uninstallCommand = new(PackageName, true, _prefix);
+            UninstallCommand uninstallCommand = new(PackageName, true, false, _prefix);
             CommandResult uninstallResult = uninstallCommand.Execute();
 
             if (!uninstallResult.Ok)
