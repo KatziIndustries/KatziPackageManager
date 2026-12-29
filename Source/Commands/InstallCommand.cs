@@ -10,17 +10,17 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!Environment.IsPrivilegedProcess)
         {
             return new CommandResult(false, "Installing a package requires root privileges");
         }
 
-        if (_reinstall && PackageDatabase.GetPackage(PackageName) != null)
+        if (_reinstall && database.GetPackage(PackageName) != null)
         {
             UninstallCommand uninstallCommand = new(PackageName, true, false, _prefix);
-            CommandResult uninstallResult = uninstallCommand.Execute();
+            CommandResult uninstallResult = uninstallCommand.Execute(database);
 
             if (!uninstallResult.Ok)
             {
@@ -29,7 +29,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         }
         else
         {
-            Package? existingPackage = PackageDatabase.GetPackage(PackageName);
+            Package? existingPackage = database.GetPackage(PackageName);
             if (existingPackage != null)
             {
                 return new CommandResult(true, $"Package '{PackageName}' has already been installed");
@@ -57,7 +57,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             installFromKur = true;
 
             QueryCommand versionQuery = new(PackageName);
-            versionQuery.Execute();
+            versionQuery.Execute(database);
 
             if (versionQuery.PackageNameFull == null)
                 return new CommandResult(false, $"No package version found for {Util.GetArchitectureString}");
@@ -65,7 +65,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             PackageName = versionQuery.PackageNameFull;
 
             GetCommand getCommand = new(PackageName);
-            CommandResult getResult = getCommand.Execute();
+            CommandResult getResult = getCommand.Execute(database);
 
             if (getResult.Ok)
                 katziPackage = new(getCommand.File!, PackageName);
@@ -89,18 +89,18 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             Logger.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
             foreach (string dependency in katziPackage.Metadata.Dependencies)
             {
-                if (PackageDatabase.GetPackage(dependency) != null)
+                if (database.GetPackage(dependency) != null)
                     continue;
 
                 anyDependencyNeededInstall = true;
 
                 InstallCommand installCommand = new(dependency, _force, false, _prefix + "  | ");
-                CommandResult installResult = installCommand.Execute();
+                CommandResult installResult = installCommand.Execute(database);
 
                 if (!installResult.Ok)
                 {
                     Logger.Print(ErrorLevel.Error, _prefix + installResult.Description);
-                    Fail(katziPackage, null);
+                    Fail(katziPackage, null, database);
                     return installResult;
                 }
             }
@@ -135,7 +135,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
                 if (response == null || response == string.Empty || response.ToLower() != "y")
                 {
-                    Fail(katziPackage, null);
+                    Fail(katziPackage, null, database);
                     return new CommandResult(false, $"Couldn't install '{PackageName}', failed to copy files");
                 }
 
@@ -155,10 +155,10 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         };
 
         Logger.Print(ErrorLevel.Info, _prefix + "Adding package to database");
-        long packageId = PackageDatabase.AddOrUpdatePackage(package);
+        long packageId = database.AddOrUpdatePackage(package);
         if (packageId == -1)
         {
-            Fail(katziPackage, package);
+            Fail(katziPackage, package, database);
             return new CommandResult(false, _prefix + $"Failed to install package: failed to add package to database");
         }
 
@@ -169,7 +169,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (exitCode != 0)
             {
-                Fail(katziPackage, package);
+                Fail(katziPackage, package, database);
                 return new CommandResult(false, "Failed to run pre-install script");
             }
         }
@@ -195,7 +195,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             }
             catch (Exception ex)
             {
-                Fail(katziPackage, package);
+                Fail(katziPackage, package, database);
                 return new CommandResult(false, $"Failed to copy file to destination: {ex.Message}");
             }
         }
@@ -207,7 +207,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (exitCode != 0)
             {
-                Fail(katziPackage, package);
+                Fail(katziPackage, package, database);
                 return new CommandResult(false, "Failed to run post-install script");
             }
         }
@@ -256,7 +256,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         return process.ExitCode;
     }
 
-    private void Fail(KatziPackage katzipackage, Package? package)
+    private void Fail(KatziPackage katzipackage, Package? package, PackageDatabase database)
     {
         Logger.Print(ErrorLevel.Info, _prefix + "Cleaning up...");
 
@@ -265,7 +265,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         if (package != null)
         {
             UninstallCommand uninstallCommand = new(package.Name);
-            uninstallCommand.Execute();
+            uninstallCommand.Execute(database);
         }
     }
 

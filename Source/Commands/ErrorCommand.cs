@@ -5,5 +5,5 @@ public struct ErrorCommand(ErrorLevel errorLevel, string errorMessage) : IComman
     public readonly string ErrorMessage = errorMessage;
     public readonly ErrorLevel ErrorLevel = errorLevel;
 
-    public readonly CommandResult Execute() { return new(); }
+    public readonly CommandResult Execute(PackageDatabase database) { return new(); }
 }

@@ -10,11 +10,11 @@ public struct InfoCommand(string packageName, bool kur, HttpClient? client = nul
 
     public Metadata? Metadata { get; private set; }
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!kur)
         {
-            Package? package = PackageDatabase.GetPackage(PackageName);
+            Package? package = database.GetPackage(PackageName);
 
             if (package == null)
                 return new CommandResult(false, $"Failed to find package '{PackageName}'");
@@ -45,7 +45,7 @@ public struct InfoCommand(string packageName, bool kur, HttpClient? client = nul
         else
         {
             QueryCommand query = new(PackageName);
-            query.Execute();
+            query.Execute(database);
 
             if (query.PackageNameFull == null)
                 return new CommandResult(false, $"Failed to find package '{PackageName}' with architecture '{Util.GetArchitectureString()}'");

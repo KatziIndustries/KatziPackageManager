@@ -2,16 +2,16 @@ using Katzi.Package;
 
 namespace Katzi.PackageManager.Commands;
 
-public readonly struct UpdateCommand() : ICommand
+public readonly struct UpdateCommand : ICommand
 {
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!Environment.IsPrivilegedProcess)
         {
             return new CommandResult(false, "Updating packages requires root privileges");
         }
 
-        List<Package> packages = PackageDatabase.Packages;
+        List<Package> packages = database.Packages;
 
         List<(Package, string)> packagesToUpdate = [];
 
@@ -19,7 +19,7 @@ public readonly struct UpdateCommand() : ICommand
         foreach (Package package in packages)
         {
             InfoCommand infoCommand = new(package.Name, true, client);
-            CommandResult info = infoCommand.Execute();
+            CommandResult info = infoCommand.Execute(database);
 
             if (!info.Ok)
             {
@@ -45,7 +45,7 @@ public readonly struct UpdateCommand() : ICommand
         {
             Logger.Print(ErrorLevel.Info, $"Updating '{update.Item1.Name}' from {update.Item1.Version} to {update.Item2}");
             InstallCommand installCommand = new(update.Item1.Name, false, true, "  | ");
-            CommandResult result = installCommand.Execute();
+            CommandResult result = installCommand.Execute(database);
 
             if (!result.Ok)
                 return result;

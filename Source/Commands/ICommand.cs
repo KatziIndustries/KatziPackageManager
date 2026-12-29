@@ -2,5 +2,5 @@ namespace Katzi.PackageManager.Commands;
 
 public interface ICommand
 {
-    public CommandResult Execute();
+    public CommandResult Execute(PackageDatabase database);
 }

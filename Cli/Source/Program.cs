@@ -4,7 +4,6 @@ using Katzi.PackageManager.Commands;
 using Katzi.PackageManager;
 
 using SQLitePCL;
-using System.Reflection;
 
 internal static class Program
 {
@@ -14,9 +13,11 @@ internal static class Program
     {
         InitSqlite();
 
+        using PackageDatabase database = new("/usr/share/kpm");
+
         ICommand command = CliParser.Parse(args);
 
-        CommandResult result = command.Execute();
+        CommandResult result = command.Execute(database);
         ErrorLevel errorLevel = result.Ok ? ErrorLevel.Yay : ErrorLevel.Error;
 
         switch (command)
@@ -82,7 +83,7 @@ internal static class Program
                     List<string> packages = [];
                     {
                         ListCommand installedPackagesListCommand = new();
-                        installedPackagesListCommand.Execute();
+                        installedPackagesListCommand.Execute(database);
                         packages = installedPackagesListCommand.Packages;
                     }
 

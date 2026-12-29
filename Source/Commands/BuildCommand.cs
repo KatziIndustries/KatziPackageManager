@@ -10,7 +10,7 @@ public struct BuildCommand(string packagePath, string? outputDir = null) : IComm
 
     public VerifyCommand? VerifyCommand { get; private set; }
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!Directory.Exists(PackagePath))
         {
@@ -18,7 +18,7 @@ public struct BuildCommand(string packagePath, string? outputDir = null) : IComm
         }
 
         VerifyCommand verify = new(PackagePath);
-        CommandResult result = verify.Execute();
+        CommandResult result = verify.Execute(database);
 
         if (!result.Ok)
         {

@@ -5,11 +5,11 @@ public struct ListCommand(bool kur = false) : ICommand
     public readonly bool Kur = kur;
     public List<string> Packages { get; private set; } = [];
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!Kur)
         {
-            List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
+            List<string> packages = database.Packages.Select(s => s.Name).ToList();
 
             Packages = packages;
         }

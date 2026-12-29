@@ -10,7 +10,7 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
     public Stream? File { get; private set; }
     public HttpStatusCode StatusCode { get; private set; }
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         HttpClient client = new();
         HttpResponseMessage? response = null;
@@ -26,7 +26,7 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
         try
         {
             QueryCommand query = new(PackageName);
-            query.Execute();
+            query.Execute(database);
 
             if (query.PackageNameFull == null)
                 throw new Exception($"No package version available for {Util.GetArchitectureString()}");

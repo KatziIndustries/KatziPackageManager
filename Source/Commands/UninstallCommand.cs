@@ -7,16 +7,16 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
     private readonly bool _force = force;
     private readonly bool _dependencies = dependencies;
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
-        Package? package = PackageDatabase.GetPackage(PackageName);
+        Package? package = database.GetPackage(PackageName);
 
         if (package == null)
             return new CommandResult(false, $"Failed to find package '{PackageName}'");
 
         if (!_force)
         {
-            List<string> dependants = PackageDatabase.GetPackageDependants(package);
+            List<string> dependants = database.GetPackageDependants(package);
 
             if (dependants.Count > 0)
             {
@@ -56,7 +56,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
             }
         }
 
-        PackageDatabase.RemovePackage(package);
+        database.RemovePackage(package);
 
         if (_dependencies && package.Dependencies.Length > 0)
         {
@@ -65,7 +65,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
             foreach (string dependency in package.Dependencies)
             {
                 UninstallCommand uninstallCommand = new(dependency, _force, true, _prefix + "  | ");
-                CommandResult uninstallResult = uninstallCommand.Execute();
+                CommandResult uninstallResult = uninstallCommand.Execute(database);
 
                 if (!uninstallResult.Ok)
                 {

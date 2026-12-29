@@ -2,19 +2,29 @@ using Microsoft.Data.Sqlite;
 
 namespace Katzi.PackageManager;
 
-internal static class PackageDatabase
+public class PackageDatabase : IDisposable
 {
-    public const string DataPath = "/usr/share/kpm";
-    public static string DatabasePath => Path.Combine(DataPath, "packages.db");
-    private static SqliteConnection? _connection;
+    public readonly string DatabaseDir;
+    public readonly string DatabasePath;
 
-    public static List<Package> Packages => GetPackages();
+    private SqliteConnection? _connection;
 
-    public static bool TryInitDatabase()
+    public List<Package> Packages => GetPackages();
+
+    public PackageDatabase(string databaseDir)
+    {
+        DatabaseDir = databaseDir;
+        DatabasePath = Path.Combine(DatabaseDir, "packages.db");
+
+        TryInitDatabase();
+    }
+
+    private bool TryInitDatabase()
     {
         try
         {
-            Directory.CreateDirectory(DataPath);
+            if (!Directory.Exists(DatabaseDir))
+                Directory.CreateDirectory(DatabaseDir);
 
             _connection = new($"Data Source={DatabasePath}");
             _connection.Open();
@@ -54,7 +64,7 @@ internal static class PackageDatabase
         }
     }
 
-    public static Package? GetPackage(string packageName)
+    public Package? GetPackage(string packageName)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -117,7 +127,7 @@ internal static class PackageDatabase
         return package;
     }
 
-    public static long AddPackage(Package package)
+    public long AddPackage(Package package)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -155,7 +165,7 @@ internal static class PackageDatabase
         return packageId;
     }
 
-    public static long AddOrUpdatePackage(Package package)
+    public long AddOrUpdatePackage(Package package)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -203,7 +213,7 @@ internal static class PackageDatabase
         return packageId;
     }
 
-    public static void RemovePackage(Package package)
+    public void RemovePackage(Package package)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -252,7 +262,7 @@ internal static class PackageDatabase
         }
     }
 
-    private static void SetDependencies(long packageId, string[] dependencies, SqliteTransaction? existingTransaction = null)
+    private void SetDependencies(long packageId, string[] dependencies, SqliteTransaction? existingTransaction = null)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -301,7 +311,7 @@ internal static class PackageDatabase
         }
     }
 
-    private static void SetFiles(long packageId, string[] files, SqliteTransaction? existingTransaction = null)
+    private void SetFiles(long packageId, string[] files, SqliteTransaction? existingTransaction = null)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -350,7 +360,7 @@ internal static class PackageDatabase
         }
     }
 
-    public static List<string> GetPackageDependencies(long id)
+    public List<string> GetPackageDependencies(long id)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -370,7 +380,7 @@ internal static class PackageDatabase
         return dependencies;
     }
 
-    public static List<string> GetPackageFiles(long id)
+    public List<string> GetPackageFiles(long id)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -390,7 +400,7 @@ internal static class PackageDatabase
         return files;
     }
 
-    public static List<string> GetPackageDependants(Package package)
+    public List<string> GetPackageDependants(Package package)
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -429,7 +439,7 @@ internal static class PackageDatabase
         return dependants;
     }
 
-    public static List<Package> GetPackages()
+    public List<Package> GetPackages()
     {
         if (_connection == null)
             if (!TryInitDatabase())
@@ -468,9 +478,8 @@ internal static class PackageDatabase
         return packages;
     }
 
-    public static void Close()
+    public void Dispose()
     {
-        if (_connection != null)
-            _connection.Close();
+        _connection?.Close();
     }
 }

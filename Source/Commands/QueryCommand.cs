@@ -10,7 +10,7 @@ public struct QueryCommand(string packageName, HttpClient? client = null) : ICom
     public HttpStatusCode StatusCode { get; private set; }
     public string? PackageNameFull { get; private set; }
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (_client == null)
             _client = new();

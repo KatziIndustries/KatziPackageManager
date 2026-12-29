@@ -9,7 +9,7 @@ public struct VerifyCommand(string packageDirPath) : ICommand
     public PackageVerificationReport Report;
     public string[] MissingMetadata { get; private set; } = [];
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         Report = KatziPackager.Verify(PackageDirPath);
         MissingMetadata = Metadata.GetMissingEntries(File.ReadAllText(Path.Combine(PackageDirPath, "metadata"))).ToArray();

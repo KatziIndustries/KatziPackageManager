@@ -7,7 +7,7 @@ public struct UploadCommand(string packagePath) : ICommand
 {
     public readonly string PackagePath = packagePath;
 
-    public CommandResult Execute()
+    public CommandResult Execute(PackageDatabase database)
     {
         if (!File.Exists(PackagePath))
         {
