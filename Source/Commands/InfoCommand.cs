@@ -19,26 +19,26 @@ public struct InfoCommand(string packageName, bool kur, HttpClient? client = nul
             if (package == null)
                 return new CommandResult(false, $"Failed to find package '{PackageName}'");
 
-            PrettyPrinter.Print(ErrorLevel.Info, $"{package.Name} {package.Version}:");
-            PrettyPrinter.Print(ErrorLevel.Info, $" Description: {package.Description}");
-            PrettyPrinter.Print(ErrorLevel.Info, $" Type: {(PackageType)package.Type}");
-            PrettyPrinter.Print(ErrorLevel.Info, $" Url: {package.Url}");
+            Logger.Print(ErrorLevel.Info, $"{package.Name} {package.Version}:");
+            Logger.Print(ErrorLevel.Info, $" Description: {package.Description}");
+            Logger.Print(ErrorLevel.Info, $" Type: {(PackageType)package.Type}");
+            Logger.Print(ErrorLevel.Info, $" Url: {package.Url}");
 
             if (package.Dependencies.Length > 0)
             {
-                PrettyPrinter.Print(ErrorLevel.Info, " Dependencies:");
+                Logger.Print(ErrorLevel.Info, " Dependencies:");
                 foreach (string dependency in package.Dependencies)
-                    PrettyPrinter.Print(ErrorLevel.Info, $" - {dependency}");
+                    Logger.Print(ErrorLevel.Info, $" - {dependency}");
             }
-            else PrettyPrinter.Print(ErrorLevel.Info, "Package has no dependencies");
+            else Logger.Print(ErrorLevel.Info, "Package has no dependencies");
 
             if (package.Files.Length > 0)
             {
-                PrettyPrinter.Print(ErrorLevel.Info, " Files:");
+                Logger.Print(ErrorLevel.Info, " Files:");
                 foreach (string file in package.Files)
-                    PrettyPrinter.Print(ErrorLevel.Info, $" - {file}");
+                    Logger.Print(ErrorLevel.Info, $" - {file}");
             }
-            else PrettyPrinter.Print(ErrorLevel.Info, "Package has no associated files");
+            else Logger.Print(ErrorLevel.Info, "Package has no associated files");
 
             return new CommandResult(true, "");
         }

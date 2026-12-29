@@ -1,6 +1,6 @@
 namespace Katzi.PackageManager;
 
-internal static class StreamUtils
+public static class StreamUtils
 {
     public static string ReadString(Stream stream)
     {

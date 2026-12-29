@@ -5,7 +5,7 @@ using Katzi.PackageManager.Commands;
 
 namespace Katzi.PackageManager;
 
-internal static class Util
+public static class Util
 {
     public static string ReadStream(Stream stream)
     {
@@ -91,57 +91,6 @@ internal static class Util
         else data += "\nPackage has no dependencies";
 
         return data;
-    }
-
-    public static void PrintVerify(VerifyCommand verifyCommand)
-    {
-        if (verifyCommand.Report.MissingRequired.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Error, "Missing required files:");
-
-            foreach (string missingRequired in verifyCommand.Report.MissingRequired)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
-        }
-        else PrettyPrinter.Print(ErrorLevel.Yay, "All required files found");
-
-        if (verifyCommand.Report.MissingOptional.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Warning, "Missing optional files:");
-
-            foreach (string missingRequired in verifyCommand.Report.MissingOptional)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
-        }
-        else PrettyPrinter.Print(ErrorLevel.Yay, "All optional files found");
-
-        if (verifyCommand.Report.UnknownFiles.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Error, "Unknown files:");
-
-            foreach (string missingRequired in verifyCommand.Report.UnknownFiles)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
-        }
-
-        if (verifyCommand.MissingMetadata.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Error, "Missing Metadata:");
-
-            foreach (string missingRequired in verifyCommand.MissingMetadata)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {missingRequired}");
-        }
-
-        if (verifyCommand.Report.CriticalErrors.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Error, "Critical errors:");
-            foreach (string critical in verifyCommand.Report.CriticalErrors)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {critical}");
-        }
-
-        if (verifyCommand.Report.NonCriticalErrors.Length > 0)
-        {
-            PrettyPrinter.Print(ErrorLevel.Warning, "Non-critical errors:");
-            foreach (string critical in verifyCommand.Report.NonCriticalErrors)
-                PrettyPrinter.Print(ErrorLevel.Info, $" - {critical}");
-        }
     }
 
     public static string? GetArchitectureString()

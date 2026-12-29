@@ -34,24 +34,24 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
             return new CommandResult(false, _prefix + "Uninstalling a package requires root privileges");
         }
 
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Uninstalling '{PackageName}'");
+        Logger.Print(ErrorLevel.Info, _prefix + $"Uninstalling '{PackageName}'");
 
         if (package.Files.Length > 0)
         {
-            PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Deleting files:");
+            Logger.Print(ErrorLevel.Info, _prefix + "Deleting files:");
             foreach (var file in package.Files)
             {
                 try
                 {
-                    PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"  - {file}");
+                    Logger.Print(ErrorLevel.Info, _prefix + $"  - {file}");
 
                     if (File.Exists(file))
                         File.Delete(file);
                 }
                 catch (Exception ex)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Warning, $"Failed to delete file: {file}");
-                    PrettyPrinter.Print(ErrorLevel.Warning, ex.Message);
+                    Logger.Print(ErrorLevel.Warning, $"Failed to delete file: {file}");
+                    Logger.Print(ErrorLevel.Warning, ex.Message);
                 }
             }
         }
@@ -60,7 +60,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
 
         if (_dependencies && package.Dependencies.Length > 0)
         {
-            PrettyPrinter.Print(ErrorLevel.Info, "Trying to uninstall dependencies:");
+            Logger.Print(ErrorLevel.Info, "Trying to uninstall dependencies:");
 
             foreach (string dependency in package.Dependencies)
             {
@@ -69,7 +69,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
 
                 if (!uninstallResult.Ok)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Error, uninstallResult.Description);
+                    Logger.Print(ErrorLevel.Error, uninstallResult.Description);
                 }
             }
         }

@@ -3,6 +3,9 @@ using System.Runtime.InteropServices;
 using Katzi.PackageManager.Commands;
 using Katzi.PackageManager;
 
+using SQLitePCL;
+using System.Reflection;
+
 internal static class Program
 {
     public const string VERSION = "1.2.2";
@@ -10,22 +13,6 @@ internal static class Program
     public static int Main(string[] args)
     {
         InitSqlite();
-
-        if (Environment.IsPrivilegedProcess)
-        {
-            PackageDatabase.TryInitDatabase();
-        }
-
-        //PackageDatabase.AddOrUpdatePackage(new()
-        //{
-        //    Dependencies = [],
-        //    Description = "KKatzi",
-        //    Files = ["/usr/bin/miau"],
-        //    Name = "KatziPackage",
-        //    Type = (long)PackageType.Application,
-        //    Url = "httdawijkdjklaw",
-        //    Version = "0.0.1",
-        //});
 
         ICommand command = CliParser.Parse(args);
 
@@ -35,28 +22,28 @@ internal static class Program
         switch (command)
         {
             case VerifyCommand verifyCommand:
-                Util.PrintVerify(verifyCommand);
-                PrettyPrinter.Print(errorLevel, result.Description);
+                verifyCommand.Print();
+                Logger.Log(errorLevel, result.Description);
                 break;
 
             case BuildCommand buildCommand:
                 if (!result.Ok)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Error, result.Description);
+                    Logger.Log(ErrorLevel.Error, result.Description);
 
                     if (buildCommand.VerifyCommand != null)
-                        Util.PrintVerify(buildCommand.VerifyCommand!.Value);
+                        buildCommand.VerifyCommand!.Value.Print();
                 }
                 else
                 {
-                    PrettyPrinter.Print(ErrorLevel.Yay, result.Description);
-                    PrettyPrinter.Print(ErrorLevel.Info, $"The package can be found at '{buildCommand.OutputFileLocation}'");
+                    Logger.Log(ErrorLevel.Yay, result.Description);
+                    Logger.Log(ErrorLevel.Info, $"The package can be found at '{buildCommand.OutputFileLocation}'");
                 }
                 break;
 
             case InfoCommand infoCommand:
                 if (result.Description != string.Empty)
-                    PrettyPrinter.Print(ErrorLevel.Info, result.Description);
+                    Logger.Log(ErrorLevel.Info, result.Description);
                 break;
 
             case GetCommand getCommand:
@@ -69,47 +56,50 @@ internal static class Program
 
                     if (File.Exists(path) || Directory.Exists(path))
                     {
-                        PrettyPrinter.Print(ErrorLevel.Error, $"File at '{path} already exists; aborting'");
+                        Logger.Log(ErrorLevel.Error, $"File at '{path} already exists; aborting'");
                         break;
                     }
 
                     File.WriteAllBytes(path, Util.ReadAllBytes(getCommand.File));
-                    PrettyPrinter.Print(ErrorLevel.Yay, $".kpg has been downloaded to {path}");
+                    Logger.Log(ErrorLevel.Yay, $".kpg has been downloaded to {path}");
                 }
-                else PrettyPrinter.Print(ErrorLevel.Error, "Failed to get package");
+                else Logger.Log(ErrorLevel.Error, "Failed to get package");
                 break;
 
             case QueryCommand queryCommand:
                 if (!result.Ok)
-                    PrettyPrinter.Print(errorLevel, result.Description);
+                    Logger.Log(errorLevel, result.Description);
                 else if (queryCommand.PackageNameFull != null)
-                    PrettyPrinter.Print(ErrorLevel.Info, queryCommand.PackageNameFull);
+                    Logger.Log(ErrorLevel.Info, queryCommand.PackageNameFull);
                 else
-                    PrettyPrinter.Print(ErrorLevel.Error, $"Stuff is null somehow");
+                    Logger.Log(ErrorLevel.Error, $"Stuff is null somehow");
                 break;
 
             case ListCommand listCommand:
                 if (listCommand.Packages.Count > 0)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Info, !listCommand.Kur ? "Installed packages:" : "Available packages in the kur:");
-                    List<string> packages = PackageDatabase.Packages.Select(s => s.Name).ToList();
+                    Logger.Log(ErrorLevel.Info, !listCommand.Kur ? "Installed packages:" : "Available packages in the kur:");
+                    List<string> packages = [];
+                    {
+                        ListCommand installedPackagesListCommand = new();
+                        installedPackagesListCommand.Execute();
+                        packages = installedPackagesListCommand.Packages;
+                    }
 
                     foreach (string package in listCommand.Packages)
-                        PrettyPrinter.Print(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && listCommand.Kur) ? " (Installed)" : ""));
+                        Logger.Log(ErrorLevel.Info, $" - {package}" + ((packages.Contains(package) && listCommand.Kur) ? " (Installed)" : ""));
                 }
-                else PrettyPrinter.Print(ErrorLevel.Info, "No packages available" + (!listCommand.Kur ? " locally" : " in the kur"));
+                else Logger.Log(ErrorLevel.Info, "No packages available" + (!listCommand.Kur ? " locally" : " in the kur"));
                 break;
 
             case ErrorCommand errorCommand:
-                PrettyPrinter.Print(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
+                Logger.Log(errorCommand.ErrorLevel, errorCommand.ErrorMessage);
                 break;
 
             default:
-                PrettyPrinter.Print(errorLevel, result.Description);
+                Logger.Log(errorLevel, result.Description);
                 break;
         }
-
-        PackageDatabase.Close();
 
         return result.Ok ? 0 : 1;
     }

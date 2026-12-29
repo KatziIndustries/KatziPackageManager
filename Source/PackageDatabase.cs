@@ -145,7 +145,7 @@ internal static class PackageDatabase
         }
         catch (SqliteException)
         {
-            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to add package (Name: {package.Name}, Version: {package.Version}), package already exists");
+            Logger.Print(ErrorLevel.Error, $"Failed to add package (Name: {package.Name}, Version: {package.Version}), package already exists");
             return packageId;
         }
 
@@ -196,7 +196,7 @@ internal static class PackageDatabase
         catch (SqliteException ex)
         {
             transaction.Rollback();
-            PrettyPrinter.Print(ErrorLevel.Error, $"Failed to add or update package (Name: {package.Name}, Version: {package.Version}): {ex.Message}");
+            Logger.Print(ErrorLevel.Error, $"Failed to add or update package (Name: {package.Name}, Version: {package.Version}): {ex.Message}");
             return -1;
         }
 

@@ -23,7 +23,7 @@ public readonly struct UpdateCommand() : ICommand
 
             if (!info.Ok)
             {
-                PrettyPrinter.Print(ErrorLevel.Error, $"Failed to retrieve metadata for package {package.Name}");
+                Logger.Print(ErrorLevel.Error, $"Failed to retrieve metadata for package {package.Name}");
                 continue;
             }
 
@@ -43,14 +43,14 @@ public readonly struct UpdateCommand() : ICommand
 
         foreach (var update in packagesToUpdate)
         {
-            PrettyPrinter.Print(ErrorLevel.Info, $"Updating '{update.Item1.Name}' from {update.Item1.Version} to {update.Item2}");
+            Logger.Print(ErrorLevel.Info, $"Updating '{update.Item1.Name}' from {update.Item1.Version} to {update.Item2}");
             InstallCommand installCommand = new(update.Item1.Name, false, true, "  | ");
             CommandResult result = installCommand.Execute();
 
             if (!result.Ok)
                 return result;
             else
-                PrettyPrinter.Print(ErrorLevel.Yay, result.Description);
+                Logger.Print(ErrorLevel.Yay, result.Description);
         }
 
         return new CommandResult(true, "All packages updated!");

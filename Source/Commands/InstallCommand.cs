@@ -79,14 +79,14 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             return new CommandResult(false, $"Failed to find package '{PackageName}'");
         }
 
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
+        Logger.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
             (installFromKur ? " from kur" : " from local file"));
 
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
             bool anyDependencyNeededInstall = false;
 
-            PrettyPrinter.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
+            Logger.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
             foreach (string dependency in katziPackage.Metadata.Dependencies)
             {
                 if (PackageDatabase.GetPackage(dependency) != null)
@@ -99,14 +99,14 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
                 if (!installResult.Ok)
                 {
-                    PrettyPrinter.Print(ErrorLevel.Error, _prefix + installResult.Description);
+                    Logger.Print(ErrorLevel.Error, _prefix + installResult.Description);
                     Fail(katziPackage, null);
                     return installResult;
                 }
             }
 
             if (!anyDependencyNeededInstall)
-                PrettyPrinter.Print(ErrorLevel.Yay, _prefix + "  | All dependencies have already been installed");
+                Logger.Print(ErrorLevel.Yay, _prefix + "  | All dependencies have already been installed");
         }
 
         DirectoryInfo files = katziPackage.Files;
@@ -128,9 +128,9 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                     description += $"\n{_prefix} - {filePath}";
                 }
 
-                PrettyPrinter.Print(ErrorLevel.Error, description);
+                Logger.Print(ErrorLevel.Error, description);
 
-                PrettyPrinter.Write(ErrorLevel.Info, _prefix + "Overwrite anyway? [y/N]: ");
+                Logger.Write(ErrorLevel.Info, _prefix + "Overwrite anyway? [y/N]: ");
                 string? response = Console.ReadLine();
 
                 if (response == null || response == string.Empty || response.ToLower() != "y")
@@ -154,7 +154,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             Files = [.. filePaths]
         };
 
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Adding package to database");
+        Logger.Print(ErrorLevel.Info, _prefix + "Adding package to database");
         long packageId = PackageDatabase.AddOrUpdatePackage(package);
         if (packageId == -1)
         {
@@ -164,7 +164,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (katziPackage.PreInstallScript != null)
         {
-            PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Running pre-install script");
+            Logger.Print(ErrorLevel.Info, _prefix + "Running pre-install script");
             int exitCode = RunScript(katziPackage.PreInstallScript);
 
             if (exitCode != 0)
@@ -174,14 +174,14 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             }
         }
 
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Copying files: ");
+        Logger.Print(ErrorLevel.Info, _prefix + "Copying files: ");
         foreach (var info in fileInfos)
         {
             string resultingFilePath = GetResultingFilePath(info);
 
             bool overwrite = File.Exists(resultingFilePath) && _force;
 
-            PrettyPrinter.Print(overwrite ? ErrorLevel.Warning : ErrorLevel.Info,
+            Logger.Print(overwrite ? ErrorLevel.Warning : ErrorLevel.Info,
                                 _prefix + $"  - Copying '{info.FullName}' to '{resultingFilePath}'" + (overwrite ? " (Overwrite)" : ""));
 
             DirectoryInfo? parent = Directory.GetParent(resultingFilePath);
@@ -202,7 +202,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (katziPackage.PostInstallScript != null)
         {
-            PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Running post-install script");
+            Logger.Print(ErrorLevel.Info, _prefix + "Running post-install script");
             int exitCode = RunScript(katziPackage.PostInstallScript);
 
             if (exitCode != 0)
@@ -234,13 +234,13 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         process.OutputDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                PrettyPrinter.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
+                Logger.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
         };
 
         process.ErrorDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                PrettyPrinter.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
+                Logger.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
         };
 
         process.BeginOutputReadLine();
@@ -258,7 +258,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
     private void Fail(KatziPackage katzipackage, Package? package)
     {
-        PrettyPrinter.Print(ErrorLevel.Info, _prefix + "Cleaning up...");
+        Logger.Print(ErrorLevel.Info, _prefix + "Cleaning up...");
 
         katzipackage.Dispose();
 
