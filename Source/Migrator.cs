@@ -1,6 +1,8 @@
 using Microsoft.Data.Sqlite;
 
-public static class Migrator
+namespace Katzi.PackageManager;
+
+internal static class Migrator
 {
     /// <summary>Makes packages.url nullable in every .db file under root.</summary>
     public static void MigrateAll(string root)

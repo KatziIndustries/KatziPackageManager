@@ -1,5 +1,6 @@
 using Katzi.Package;
-using KatziPackageManager.Commands;
+
+namespace Katzi.PackageManager.Commands;
 
 public struct BuildCommand(string packagePath, string? outputDir = null) : ICommand
 {

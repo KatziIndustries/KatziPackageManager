@@ -1,4 +1,4 @@
-using KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public struct ListCommand(bool kur = false) : ICommand
 {

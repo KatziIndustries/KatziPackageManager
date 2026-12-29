@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
-using KatziPackageManager.Commands;
+
+namespace Katzi.PackageManager.Commands;
 
 public struct UploadCommand(string packagePath) : ICommand
 {

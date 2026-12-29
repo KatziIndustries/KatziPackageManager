@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using Katzi.Package;
-using KatziPackageManager.Commands;
+using Katzi.PackageManager.Commands;
 
-public static class Util
+namespace Katzi.PackageManager;
+
+internal static class Util
 {
     public static string ReadStream(Stream stream)
     {

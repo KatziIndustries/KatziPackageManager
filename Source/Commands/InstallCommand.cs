@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Katzi.Package;
 
-namespace KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {

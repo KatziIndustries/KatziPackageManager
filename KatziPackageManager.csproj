@@ -1,21 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>library</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
-    <PublishDir>publish</PublishDir>
-    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
     <InvariantGlobalization>true</InvariantGlobalization>
     
     <!-- Do not generate debug symbols -->
     <CopyDebugSymbolsToOutputDirectory>false</CopyDebugSymbolsToOutputDirectory>
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
-
-    <AssemblyName>kpm</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +23,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="KatziAscii.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="./Cli/**" />
   </ItemGroup>
   
 </Project>

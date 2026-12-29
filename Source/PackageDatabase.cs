@@ -1,9 +1,11 @@
-using System.Formats.Tar;
 using Microsoft.Data.Sqlite;
 
-public static class PackageDatabase
+namespace Katzi.PackageManager;
+
+internal static class PackageDatabase
 {
-    public static string DatabasePath => Path.Combine(Program.DataPath, "packages.db");
+    public const string DataPath = "/usr/share/kpm";
+    public static string DatabasePath => Path.Combine(DataPath, "packages.db");
     private static SqliteConnection? _connection;
 
     public static List<Package> Packages => GetPackages();
@@ -12,7 +14,7 @@ public static class PackageDatabase
     {
         try
         {
-            Directory.CreateDirectory(Program.DataPath);
+            Directory.CreateDirectory(DataPath);
 
             _connection = new($"Data Source={DatabasePath}");
             _connection.Open();

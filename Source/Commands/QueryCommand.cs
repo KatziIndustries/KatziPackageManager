@@ -1,6 +1,6 @@
 using System.Net;
-using Katzi.Package;
-using KatziPackageManager.Commands;
+
+namespace Katzi.PackageManager.Commands;
 
 public struct QueryCommand(string packageName, HttpClient? client = null) : ICommand
 {

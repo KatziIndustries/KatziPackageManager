@@ -1,4 +1,4 @@
-namespace KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public interface ICommand
 {

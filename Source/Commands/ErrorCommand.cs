@@ -1,4 +1,4 @@
-using KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public struct ErrorCommand(ErrorLevel errorLevel, string errorMessage) : ICommand
 {

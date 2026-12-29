@@ -1,14 +1,11 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
-using Katzi.Package;
-using KatziPackageManager.Commands;
-using SQLitePCL;
+
+using Katzi.PackageManager.Commands;
+using Katzi.PackageManager;
 
 internal static class Program
 {
     public const string VERSION = "1.2.2";
-
-    public const string DataPath = "/usr/share/kpm";
 
     public static int Main(string[] args)
     {

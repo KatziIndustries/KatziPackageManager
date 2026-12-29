@@ -1,4 +1,4 @@
-using KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public struct UninstallCommand(string packageName, bool force = false, bool dependencies = false, string prefix = "") : ICommand
 {

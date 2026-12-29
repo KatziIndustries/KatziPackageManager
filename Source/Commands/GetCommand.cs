@@ -1,5 +1,6 @@
 using System.Net;
-using KatziPackageManager.Commands;
+
+namespace Katzi.PackageManager.Commands;
 
 public struct GetCommand(string packageName, string? outputDir = null) : ICommand
 {

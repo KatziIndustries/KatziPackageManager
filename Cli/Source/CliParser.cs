@@ -1,5 +1,5 @@
 using System.Reflection;
-using KatziPackageManager.Commands;
+using Katzi.PackageManager.Commands;
 
 public static class CliParser
 {

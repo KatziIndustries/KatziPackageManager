@@ -1,6 +1,6 @@
 using Katzi.Package;
 
-namespace KatziPackageManager.Commands;
+namespace Katzi.PackageManager.Commands;
 
 public readonly struct UpdateCommand() : ICommand
 {

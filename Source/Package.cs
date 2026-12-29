@@ -1,3 +1,5 @@
+namespace Katzi.PackageManager;
+
 public class Package
 {
     public long Id;

@@ -7,7 +7,7 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
       wget ca-certificates clang zlib1g-dev libssl-dev \
  && wget https://dot.net/v1/dotnet-install.sh \
- && bash dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet \
+ && bash dotnet-install.sh --channel 11.0 --install-dir /usr/share/dotnet \
  && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 WORKDIR /src
 COPY . .

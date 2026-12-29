@@ -1,4 +1,6 @@
-public static class PrettyPrinter
+namespace Katzi.PackageManager;
+
+internal static class PrettyPrinter
 {
     public static void Print(ErrorLevel errorLevel, string message)
     {
