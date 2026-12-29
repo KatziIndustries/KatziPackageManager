@@ -40,7 +40,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             return new CommandResult(false, "");
 
         Logger.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
-                                                (installFromKur ? " from kur" : " from local file"));
+            (installFromKur ? " from kur" : " from local file"));
 
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
@@ -171,6 +171,8 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                 return new CommandResult(false, "Failed to run post-install script");
             }
         }
+
+        katziPackage.Dispose();
 
         return new CommandResult(true, "Package installed successfully!");
     }

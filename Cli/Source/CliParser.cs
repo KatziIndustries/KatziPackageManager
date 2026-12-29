@@ -94,7 +94,12 @@ public static class CliParser
 
             case "install":
                 if (argsWithoutFlags.Length > 1)
-                    return new InstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
+                {
+                    if (argsWithoutFlags.Length == 2)
+                        return new InstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
+                    else
+                        return new MultiInstallCommand(argsWithoutFlags[1..argsWithoutFlags.Length], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-r", "--reinstall"], args));
+                }
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 
@@ -115,7 +120,12 @@ public static class CliParser
 
             case "uninstall":
                 if (argsWithoutFlags.Length > 1)
-                    return new UninstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-d", "--dependencies"], args));
+                {
+                    if (argsWithoutFlags.Length == 2)
+                        return new UninstallCommand(argsWithoutFlags[1], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-d", "--dependencies"], args));
+                    else
+                        return new MultiUninstallCommand(argsWithoutFlags[1..argsWithoutFlags.Length], GetPositionalParameter(["-f", "--force"], args), GetPositionalParameter(["-d", "--dependencies"], args));
+                }
                 else
                     return new ErrorCommand(ErrorLevel.Error, "No package specified");
 

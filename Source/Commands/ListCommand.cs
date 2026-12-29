@@ -1,9 +1,13 @@
+using System.Text.RegularExpressions;
+
 namespace Katzi.PackageManager.Commands;
 
-public struct ListCommand(bool kur = false) : ICommand
+public struct ListCommand(bool kur = false, string? filter = null) : ICommand
 {
     public readonly bool Kur = kur;
     public List<string> Packages { get; private set; } = [];
+
+    private readonly string? _filter = filter;
 
     public CommandResult Execute(PackageDatabase database)
     {
@@ -19,6 +23,12 @@ public struct ListCommand(bool kur = false) : ICommand
             HttpResponseMessage response = client.GetAsync("https://kur.katzi.org/api/list").Result;
 
             List<string> packages = response.Content.ReadAsStringAsync().Result.Split('\n').Where(s => s != string.Empty).ToList();
+
+            if (_filter != null)
+            {
+                string filter = _filter;
+                packages = [.. packages.Where(s => Regex.Matches(s, filter).Count > 0)];
+            }
 
             Packages = packages;
 

@@ -26,7 +26,7 @@ public static class KatziPackageExtensions
 
         if (versionQuery.PackageNameFull == null)
         {
-            Logger.Print(ErrorLevel.Error, $"No package version found for {Util.GetArchitectureString()}");
+            Logger.Print(ErrorLevel.Error, $"No '{packageName}' version found for {Util.GetArchitectureString()}");
             return null;
         }
 
