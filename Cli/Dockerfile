@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 WORKDIR /src
 COPY . .
-RUN dotnet publish -o /out
+RUN dotnet publish Cli/Cli.csproj -c Release -r linux-x64 -o /out
 
 FROM scratch AS export
 COPY --from=build /out/ /
