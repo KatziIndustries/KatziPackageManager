@@ -115,7 +115,7 @@ public class PackageDatabase : IDisposable
                         Name = reader.GetString(1),
                         Description = reader.GetString(2),
                         Version = reader.GetString(3),
-                        Url = reader.GetString(4),
+                        Url = reader.IsDBNull(4) ? null : reader.GetString(4),
                         Type = reader.GetInt64(5),
                         Dependencies = [.. dependencies],
                         Files = [.. files],
