@@ -2,12 +2,6 @@ using Katzi.PackageManager;
 
 public static class Logger
 {
-    public const string PREFIX = "[KPM]";
-    public const string INFO = "[INFO] ";
-    public const string WARN = "[WARN] ";
-    public const string ERRO = "[ERRO] ";
-    public const string YAY = "[YAY!] ";
-
     public static void Log(ErrorLevel errorLevel, string message)
     {
         switch (errorLevel)
@@ -58,10 +52,10 @@ public static class Logger
     private static string GetPrefix(ConsoleColor color) =>
         color switch
         {
-            ConsoleColor.Red => $"\e[0;31m{PREFIX}{ERRO}",
-            ConsoleColor.Yellow => $"\e[0;33m{PREFIX}{WARN}",
-            ConsoleColor.White => $"\e[0;37m{PREFIX}{INFO}",
-            ConsoleColor.Green => $"\e[0;32m{PREFIX}{YAY}",
+            ConsoleColor.Red => $"\e[0;31m",
+            ConsoleColor.Yellow => $"\e[0;33m",
+            ConsoleColor.White => $"\e[0;37m",
+            ConsoleColor.Green => $"\e[0;32m",
             _ => "\e[0;37m"
         };
 
