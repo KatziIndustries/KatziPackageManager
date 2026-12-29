@@ -129,7 +129,7 @@ public static class CliParser
                 return new UpdateCommand();
 
             case "katzi":
-                return new ErrorCommand(ErrorLevel.Info, StreamUtils.ReadString(Assembly.GetExecutingAssembly().GetManifestResourceStream("KatziPackageManager.KatziAscii.txt")!));
+                return new ErrorCommand(ErrorLevel.Info, StreamUtils.ReadString(Assembly.GetAssembly(typeof(PackageDatabase))!.GetManifestResourceStream("KatziPackageManager.KatziAscii.txt")!));
 
             default:
                 return new ErrorCommand(ErrorLevel.Error, $"Unknown command '{args[0]}'");

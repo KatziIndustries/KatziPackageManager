@@ -478,6 +478,19 @@ public class PackageDatabase : IDisposable
         return packages;
     }
 
+    public bool PackageExists(string name)
+    {
+        if (_connection == null)
+            if (!TryInitDatabase())
+                return false;
+
+        using var command = _connection!.CreateCommand();
+        command.CommandText = "SELECT EXISTS(SELECT 1 FROM packages WHERE name = $name);";
+        command.Parameters.AddWithValue("$name", name);
+
+        return Convert.ToInt64(command.ExecuteScalar()) == 1;
+    }
+
     public void Dispose()
     {
         _connection?.Close();

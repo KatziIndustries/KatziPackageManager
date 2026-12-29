@@ -13,74 +13,34 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
     public CommandResult Execute(PackageDatabase database)
     {
         if (!Environment.IsPrivilegedProcess)
-        {
             return new CommandResult(false, "Installing a package requires root privileges");
-        }
 
-        if (_reinstall && database.GetPackage(PackageName) != null)
+        if (database.PackageExists(PackageName))
         {
-            UninstallCommand uninstallCommand = new(PackageName, true, false, _prefix);
-            CommandResult uninstallResult = uninstallCommand.Execute(database);
-
-            if (!uninstallResult.Ok)
+            if (_reinstall)
             {
-                return new CommandResult(false, uninstallResult.Description);
+                UninstallCommand uninstallCommand = new(PackageName, true, false, _prefix);
+                CommandResult uninstallResult = uninstallCommand.Execute(database);
+
+                if (!uninstallResult.Ok)
+                    return new CommandResult(false, uninstallResult.Description);
             }
-        }
-        else
-        {
-            Package? existingPackage = database.GetPackage(PackageName);
-            if (existingPackage != null)
+            else
             {
                 return new CommandResult(true, $"Package '{PackageName}' has already been installed");
             }
         }
 
-        KatziPackage? katziPackage = null;
+        bool installFromKur = !PackageName.EndsWith(".kpg");
 
-        bool installFromKur = false;
-
-        if (PackageName.EndsWith(".kpg"))
-        {
-            if (File.Exists(PackageName))
-            {
-                string path = Path.GetFullPath(PackageName);
-                katziPackage = new(path);
-            }
-            else
-            {
-                return new CommandResult(false, $"Failed to find file at '{PackageName}'");
-            }
-        }
-        else
-        {
-            installFromKur = true;
-
-            QueryCommand versionQuery = new(PackageName);
-            versionQuery.Execute(database);
-
-            if (versionQuery.PackageNameFull == null)
-                return new CommandResult(false, $"No package version found for {Util.GetArchitectureString}");
-
-            PackageName = versionQuery.PackageNameFull;
-
-            GetCommand getCommand = new(PackageName);
-            CommandResult getResult = getCommand.Execute(database);
-
-            if (getResult.Ok)
-                katziPackage = new(getCommand.File!, PackageName);
-            else
-                return getResult;
-        }
-
+        using KatziPackage? katziPackage = installFromKur ? KatziPackageExtensions.FromKur(PackageName, database)
+                                                          : KatziPackageExtensions.FromFile(PackageName);
 
         if (katziPackage == null)
-        {
-            return new CommandResult(false, $"Failed to find package '{PackageName}'");
-        }
+            return new CommandResult(false, "");
 
         Logger.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
-            (installFromKur ? " from kur" : " from local file"));
+                                                (installFromKur ? " from kur" : " from local file"));
 
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
@@ -211,8 +171,6 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                 return new CommandResult(false, "Failed to run post-install script");
             }
         }
-
-        katziPackage.Dispose();
 
         return new CommandResult(true, "Package installed successfully!");
     }

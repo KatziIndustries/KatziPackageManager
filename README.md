@@ -41,7 +41,7 @@ curl -Ssfl https://katzi.org/kpm.sh | sh
 
 ### Build from source
 
-Building from source requires the .NET 10 SDK and the native tools needed for .NET AOT publishing on your Linux distribution.
+Building from source requires the .NET 11 SDK and the native tools needed for .NET AOT publishing on your Linux distribution.
 
 ```sh
 git clone https://github.com/KatziIndustries/KatziPackageManager.git

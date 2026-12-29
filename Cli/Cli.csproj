@@ -6,7 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
-    <PublishDir>publish</PublishDir>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+    <PublishDir>publish/$(RuntimeIdentifier)/</PublishDir>
+   
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
     
