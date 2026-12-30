@@ -4,6 +4,8 @@ namespace Katzi.PackageManager.Commands;
 
 public struct InfoCommand(string packageName, bool kur, HttpClient? client = null) : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     public readonly string PackageName = packageName;
 
     private readonly HttpClient? _client = client;

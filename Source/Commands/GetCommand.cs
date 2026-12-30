@@ -4,6 +4,8 @@ namespace Katzi.PackageManager.Commands;
 
 public struct GetCommand(string packageName, string? outputDir = null) : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     public string PackageName = packageName;
     public readonly string? OutputDir = outputDir;
 

@@ -5,8 +5,10 @@ namespace Katzi.PackageManager.Commands;
 
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     public string PackageName { get; private set; } = packageName;
-    private bool _force = force;
+    private readonly bool _force = force;
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
 
@@ -20,6 +22,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             if (_reinstall)
             {
                 UninstallCommand uninstallCommand = new(PackageName, true, false, _prefix);
+                uninstallCommand.Logs += OnLogs;
                 CommandResult uninstallResult = uninstallCommand.Execute(database);
 
                 if (!uninstallResult.Ok)
@@ -39,14 +42,14 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         if (katziPackage == null)
             return new CommandResult(false, "");
 
-        Logger.Print(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
-            (installFromKur ? " from kur" : " from local file"));
+        OnLogs(this, new(ErrorLevel.Info, _prefix + $"Installing '{katziPackage.Metadata.Name} {katziPackage.Metadata.Version}'" +
+            (installFromKur ? " from kur" : " from local file")));
 
         if (katziPackage.Metadata.Dependencies.Length > 0)
         {
             bool anyDependencyNeededInstall = false;
 
-            Logger.Print(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':");
+            OnLogs(this, new(ErrorLevel.Info, _prefix + $"Resolving dependencies for '{katziPackage.Metadata.Name}':"));
             foreach (string dependency in katziPackage.Metadata.Dependencies)
             {
                 if (database.GetPackage(dependency) != null)
@@ -55,18 +58,19 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                 anyDependencyNeededInstall = true;
 
                 InstallCommand installCommand = new(dependency, _force, false, _prefix + "  | ");
+                installCommand.Logs += OnLogs;
                 CommandResult installResult = installCommand.Execute(database);
 
                 if (!installResult.Ok)
                 {
-                    Logger.Print(ErrorLevel.Error, _prefix + installResult.Description);
+                    OnLogs(this, new(ErrorLevel.Error, _prefix + installResult.Description));
                     Fail(katziPackage, null, database);
                     return installResult;
                 }
             }
 
             if (!anyDependencyNeededInstall)
-                Logger.Print(ErrorLevel.Yay, _prefix + "  | All dependencies have already been installed");
+                OnLogs(this, new(ErrorLevel.Yay, _prefix + "  | All dependencies have already been installed"));
         }
 
         DirectoryInfo files = katziPackage.Files;
@@ -81,25 +85,17 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             List<string>? wouldOverwrite = WouldOverwrite(fileInfos);
             if (wouldOverwrite != null)
             {
-                string description = _prefix + $"Installing '{PackageName}' would overwrite the following files (use --force to skip user verification):";
+                string description = _prefix + $"Installing '{PackageName}' would overwrite the following files (use --force force overwrite):";
 
                 foreach (string filePath in wouldOverwrite)
                 {
                     description += $"\n{_prefix} - {filePath}";
                 }
 
-                Logger.Print(ErrorLevel.Error, description);
+                OnLogs(this, new(ErrorLevel.Error, description));
 
-                Logger.Write(ErrorLevel.Info, _prefix + "Overwrite anyway? [y/N]: ");
-                string? response = Console.ReadLine();
-
-                if (response == null || response == string.Empty || response.ToLower() != "y")
-                {
-                    Fail(katziPackage, null, database);
-                    return new CommandResult(false, $"Couldn't install '{PackageName}', failed to copy files");
-                }
-
-                _force = true;
+                Fail(katziPackage, null, database);
+                return new CommandResult(false, $"Couldn't install '{PackageName}', failed to copy files");
             }
         }
 
@@ -114,7 +110,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             Files = [.. filePaths]
         };
 
-        Logger.Print(ErrorLevel.Info, _prefix + "Adding package to database");
+        OnLogs(this, new(ErrorLevel.Info, _prefix + "Adding package to database"));
         long packageId = database.AddOrUpdatePackage(package);
         if (packageId == -1)
         {
@@ -124,7 +120,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (katziPackage.PreInstallScript != null)
         {
-            Logger.Print(ErrorLevel.Info, _prefix + "Running pre-install script");
+            OnLogs(this, new(ErrorLevel.Info, _prefix + "Running pre-install script"));
             int exitCode = RunScript(katziPackage.PreInstallScript);
 
             if (exitCode != 0)
@@ -134,15 +130,15 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             }
         }
 
-        Logger.Print(ErrorLevel.Info, _prefix + "Copying files: ");
+        OnLogs(this, new(ErrorLevel.Info, _prefix + "Copying files: "));
         foreach (var info in fileInfos)
         {
             string resultingFilePath = GetResultingFilePath(info);
 
             bool overwrite = File.Exists(resultingFilePath) && _force;
 
-            Logger.Print(overwrite ? ErrorLevel.Warning : ErrorLevel.Info,
-                                _prefix + $"  - Copying '{info.FullName}' to '{resultingFilePath}'" + (overwrite ? " (Overwrite)" : ""));
+            OnLogs(this, new(overwrite ? ErrorLevel.Warning : ErrorLevel.Info,
+                                _prefix + $"  - Copying '{info.FullName}' to '{resultingFilePath}'" + (overwrite ? " (Overwrite)" : "")));
 
             DirectoryInfo? parent = Directory.GetParent(resultingFilePath);
 
@@ -162,7 +158,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
         if (katziPackage.PostInstallScript != null)
         {
-            Logger.Print(ErrorLevel.Info, _prefix + "Running post-install script");
+            OnLogs(this, new(ErrorLevel.Info, _prefix + "Running post-install script"));
             int exitCode = RunScript(katziPackage.PostInstallScript);
 
             if (exitCode != 0)
@@ -171,8 +167,6 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
                 return new CommandResult(false, "Failed to run post-install script");
             }
         }
-
-        katziPackage.Dispose();
 
         return new CommandResult(true, "Package installed successfully!");
     }
@@ -191,16 +185,17 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         Process process = Process.Start(startInfo) ?? throw new Exception("Failed to start shell process for running script");
         string prefix = _prefix;
 
+        var log = Logs;
         process.OutputDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                Logger.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
+                log?.Invoke(null, new(ErrorLevel.Info, prefix + $"  | {e.Data}"));
         };
 
         process.ErrorDataReceived += (_, e) =>
         {
             if (e.Data != null)
-                Logger.Print(ErrorLevel.Info, prefix + $"  | {e.Data}");
+                log?.Invoke(null, new(ErrorLevel.Info, prefix + $"  | {e.Data}"));
         };
 
         process.BeginOutputReadLine();
@@ -218,7 +213,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
     private void Fail(KatziPackage katzipackage, Package? package, PackageDatabase database)
     {
-        Logger.Print(ErrorLevel.Info, _prefix + "Cleaning up...");
+        OnLogs(this, new(ErrorLevel.Info, _prefix + "Cleaning up..."));
 
         katzipackage.Dispose();
 
@@ -270,5 +265,10 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
             return overridenFiles;
 
         return null;
+    }
+
+    private void OnLogs(object? sender, CommandLog data)
+    {
+        Logs?.Invoke(sender, new(data.ErrorLevel, data.Message));
     }
 }

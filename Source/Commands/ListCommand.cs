@@ -4,6 +4,8 @@ namespace Katzi.PackageManager.Commands;
 
 public struct ListCommand(bool kur = false, string? filter = null) : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     public readonly bool Kur = kur;
     public List<string> Packages { get; private set; } = [];
 

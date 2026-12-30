@@ -2,6 +2,8 @@ namespace Katzi.PackageManager.Commands;
 
 public readonly struct MultiInstallCommand(string[] packageNames, bool force = false, bool reinstall = false) : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     private readonly string[] _packageNames = packageNames;
     private readonly bool _force = force;
     private readonly bool _reinstall = reinstall;

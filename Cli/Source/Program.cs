@@ -7,7 +7,7 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "1.2.2";
+    public const string VERSION = "2.0.2";
 
     public static int Main(string[] args)
     {
@@ -15,9 +15,18 @@ internal static class Program
 
         using PackageDatabase database = new("/usr/share/kpm");
 
+        if (Environment.IsPrivilegedProcess && !database.PackageExists("KatziPackageManager"))
+        {
+            InstallCommand kpmInstall = new("KatziPackageManager", true);
+            kpmInstall.Logs += (sender, data) =>
+                Logger.Log(data.ErrorLevel, data.Message);
+
+            kpmInstall.Execute(database);
+        }
+
         ICommand command = CliParser.Parse(args);
 
-        CommandResult result = command.Execute(database);
+        CommandResult result = command.Execute(database, log => Logger.Log(log.ErrorLevel, log.Message));
         ErrorLevel errorLevel = result.Ok ? ErrorLevel.Yay : ErrorLevel.Error;
 
         switch (command)

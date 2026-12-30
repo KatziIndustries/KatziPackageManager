@@ -2,6 +2,8 @@ namespace Katzi.PackageManager.Commands;
 
 public struct UninstallCommand(string packageName, bool force = false, bool dependencies = false, string prefix = "") : ICommand
 {
+    public event EventHandler<CommandLog>? Logs;
+
     public readonly string PackageName = packageName;
     private readonly string _prefix = prefix;
     private readonly bool _force = force;
@@ -34,24 +36,24 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
             return new CommandResult(false, _prefix + "Uninstalling a package requires root privileges");
         }
 
-        Logger.Print(ErrorLevel.Info, _prefix + $"Uninstalling '{PackageName}'");
+        Logs?.Invoke(this, new(ErrorLevel.Info, _prefix + $"Uninstalling '{PackageName}'"));
 
         if (package.Files.Length > 0)
         {
-            Logger.Print(ErrorLevel.Info, _prefix + "Deleting files:");
+            Logs?.Invoke(this, new(ErrorLevel.Info, _prefix + "Deleting files:"));
             foreach (var file in package.Files)
             {
                 try
                 {
-                    Logger.Print(ErrorLevel.Info, _prefix + $"  - {file}");
+                    Logs?.Invoke(this, new(ErrorLevel.Info, _prefix + $"  - {file}"));
 
                     if (File.Exists(file))
                         File.Delete(file);
                 }
                 catch (Exception ex)
                 {
-                    Logger.Print(ErrorLevel.Warning, $"Failed to delete file: {file}");
-                    Logger.Print(ErrorLevel.Warning, ex.Message);
+                    Logs?.Invoke(this, new(ErrorLevel.Warning, $"Failed to delete file: {file}"));
+                    Logs?.Invoke(this, new(ErrorLevel.Warning, ex.Message));
                 }
             }
         }
@@ -60,7 +62,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
 
         if (_dependencies && package.Dependencies.Length > 0)
         {
-            Logger.Print(ErrorLevel.Info, "Trying to uninstall dependencies:");
+            Logs?.Invoke(this, new(ErrorLevel.Info, "Trying to uninstall dependencies:"));
 
             foreach (string dependency in package.Dependencies)
             {
@@ -69,7 +71,7 @@ public struct UninstallCommand(string packageName, bool force = false, bool depe
 
                 if (!uninstallResult.Ok)
                 {
-                    Logger.Print(ErrorLevel.Error, uninstallResult.Description);
+                    Logs?.Invoke(this, new(ErrorLevel.Error, uninstallResult.Description));
                 }
             }
         }
