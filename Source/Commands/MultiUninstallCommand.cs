@@ -6,19 +6,19 @@ public readonly struct MultiUninstallCommand(string[] packageNames, bool force =
     private readonly bool _force = force;
     private readonly bool _dependencies = dependencies;
 
-    public CommandResult Execute(PackageDatabase database)
+    public CommandResult Execute(PackageDatabase database, Action<CommandLog>? log = null)
     {
         bool anyWasNotOk = false;
 
         foreach (string package in _packageNames)
         {
             UninstallCommand uninstallCommand = new(package, _force, _dependencies);
-            CommandResult uninstallResult = uninstallCommand.Execute(database);
+            CommandResult uninstallResult = uninstallCommand.Execute(database, log);
 
             if (!uninstallResult.Ok)
             {
                 anyWasNotOk = true;
-                Logger.Print(ErrorLevel.Error, uninstallResult.Description);
+                log?.Invoke(new(ErrorLevel.Error, uninstallResult.Description));
             }
         }
 

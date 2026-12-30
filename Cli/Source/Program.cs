@@ -1,7 +1,8 @@
 using System.Runtime.InteropServices;
 
 using Katzi.PackageManager.Commands;
-using Katzi.PackageManager;
+
+namespace Katzi.PackageManager.Cli;
 
 using SQLitePCL;
 
@@ -18,10 +19,7 @@ internal static class Program
         if (Environment.IsPrivilegedProcess && !database.PackageExists("KatziPackageManager"))
         {
             InstallCommand kpmInstall = new("KatziPackageManager", true);
-            kpmInstall.Logs += (sender, data) =>
-                Logger.Log(data.ErrorLevel, data.Message);
-
-            kpmInstall.Execute(database);
+            kpmInstall.Execute(database, log => Logger.Log(log.ErrorLevel, log.Message));
         }
 
         ICommand command = CliParser.Parse(args);
@@ -32,7 +30,7 @@ internal static class Program
         switch (command)
         {
             case VerifyCommand verifyCommand:
-                verifyCommand.Print();
+                verifyCommand.Print(log => Logger.Log(log.ErrorLevel, log.Message));
                 Logger.Log(errorLevel, result.Description);
                 break;
 
@@ -42,7 +40,7 @@ internal static class Program
                     Logger.Log(ErrorLevel.Error, result.Description);
 
                     if (buildCommand.VerifyCommand != null)
-                        buildCommand.VerifyCommand!.Value.Print();
+                        buildCommand.VerifyCommand!.Value.Print(log => Logger.Log(log.ErrorLevel, log.Message));
                 }
                 else
                 {

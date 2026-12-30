@@ -1,6 +1,7 @@
 using System.Reflection;
 using Katzi.PackageManager.Commands;
-using Katzi.PackageManager;
+
+namespace Katzi.PackageManager.Cli;
 
 public static class CliParser
 {

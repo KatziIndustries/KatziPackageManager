@@ -4,7 +4,7 @@ namespace Katzi.PackageManager.Commands;
 
 public readonly struct UpdateCommand : ICommand
 {
-    public CommandResult Execute(PackageDatabase database)
+    public CommandResult Execute(PackageDatabase database, Action<CommandLog>? log = null)
     {
         if (!Environment.IsPrivilegedProcess)
         {
@@ -19,11 +19,11 @@ public readonly struct UpdateCommand : ICommand
         foreach (Package package in packages)
         {
             InfoCommand infoCommand = new(package.Name, true, client);
-            CommandResult info = infoCommand.Execute(database);
+            CommandResult info = infoCommand.Execute(database, log);
 
             if (!info.Ok)
             {
-                Logger.Print(ErrorLevel.Error, $"Failed to retrieve metadata for package {package.Name}");
+                log?.Invoke(new(ErrorLevel.Error, $"Failed to retrieve metadata for package {package.Name}"));
                 continue;
             }
 
@@ -43,14 +43,14 @@ public readonly struct UpdateCommand : ICommand
 
         foreach (var update in packagesToUpdate)
         {
-            Logger.Print(ErrorLevel.Info, $"Updating '{update.Item1.Name}' from {update.Item1.Version} to {update.Item2}");
+            log?.Invoke(new(ErrorLevel.Info, $"Updating '{update.Item1.Name}' from {update.Item1.Version} to {update.Item2}"));
             InstallCommand installCommand = new(update.Item1.Name, false, true, "  | ");
-            CommandResult result = installCommand.Execute(database);
+            CommandResult result = installCommand.Execute(database, log);
 
             if (!result.Ok)
                 return result;
             else
-                Logger.Print(ErrorLevel.Yay, result.Description);
+                log?.Invoke(new(ErrorLevel.Yay, result.Description));
         }
 
         return new CommandResult(true, "All packages updated!");

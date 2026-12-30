@@ -1,4 +1,4 @@
-using Katzi.PackageManager;
+namespace Katzi.PackageManager.Cli;
 
 public static class Logger
 {
@@ -46,17 +46,9 @@ public static class Logger
 
     private static void LogColored(ConsoleColor color, string message)
     {
-        Console.WriteLine(GetPrefix(color) + message);
+        Console.ForegroundColor = color;
+        Console.WriteLine(message);
+        Console.ResetColor();
     }
-
-    private static string GetPrefix(ConsoleColor color) =>
-        color switch
-        {
-            ConsoleColor.Red => $"\e[0;31m",
-            ConsoleColor.Yellow => $"\e[0;33m",
-            ConsoleColor.White => $"\e[0;37m",
-            ConsoleColor.Green => $"\e[0;32m",
-            _ => "\e[0;37m"
-        };
 
 }

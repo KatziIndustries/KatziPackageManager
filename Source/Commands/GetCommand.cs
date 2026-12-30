@@ -4,15 +4,13 @@ namespace Katzi.PackageManager.Commands;
 
 public struct GetCommand(string packageName, string? outputDir = null) : ICommand
 {
-    public event EventHandler<CommandLog>? Logs;
-
     public string PackageName = packageName;
     public readonly string? OutputDir = outputDir;
 
     public Stream? File { get; private set; }
     public HttpStatusCode StatusCode { get; private set; }
 
-    public CommandResult Execute(PackageDatabase database)
+    public CommandResult Execute(PackageDatabase database, Action<CommandLog>? log = null)
     {
         HttpClient client = new();
         HttpResponseMessage? response = null;
@@ -28,7 +26,7 @@ public struct GetCommand(string packageName, string? outputDir = null) : IComman
         try
         {
             QueryCommand query = new(PackageName);
-            query.Execute(database);
+            query.Execute(database, log);
 
             if (query.PackageNameFull == null)
                 throw new Exception($"No package version available for {Util.GetArchitectureString()}");

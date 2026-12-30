@@ -4,15 +4,13 @@ namespace Katzi.PackageManager.Commands;
 
 public struct InfoCommand(string packageName, bool kur, HttpClient? client = null) : ICommand
 {
-    public event EventHandler<CommandLog>? Logs;
-
     public readonly string PackageName = packageName;
 
     private readonly HttpClient? _client = client;
 
     public Metadata? Metadata { get; private set; }
 
-    public CommandResult Execute(PackageDatabase database)
+    public CommandResult Execute(PackageDatabase database, Action<CommandLog>? log = null)
     {
         if (!kur)
         {
@@ -21,33 +19,33 @@ public struct InfoCommand(string packageName, bool kur, HttpClient? client = nul
             if (package == null)
                 return new CommandResult(false, $"Failed to find package '{PackageName}'");
 
-            Logger.Print(ErrorLevel.Info, $"{package.Name} {package.Version}:");
-            Logger.Print(ErrorLevel.Info, $" Description: {package.Description}");
-            Logger.Print(ErrorLevel.Info, $" Type: {(PackageType)package.Type}");
-            Logger.Print(ErrorLevel.Info, $" Url: {package.Url}");
+            log?.Invoke(new(ErrorLevel.Info, $"{package.Name} {package.Version}:"));
+            log?.Invoke(new(ErrorLevel.Info, $" Description: {package.Description}"));
+            log?.Invoke(new(ErrorLevel.Info, $" Type: {(PackageType)package.Type}"));
+            log?.Invoke(new(ErrorLevel.Info, $" Url: {package.Url}"));
 
             if (package.Dependencies.Length > 0)
             {
-                Logger.Print(ErrorLevel.Info, " Dependencies:");
+                log?.Invoke(new(ErrorLevel.Info, " Dependencies:"));
                 foreach (string dependency in package.Dependencies)
-                    Logger.Print(ErrorLevel.Info, $" - {dependency}");
+                    log?.Invoke(new(ErrorLevel.Info, $" - {dependency}"));
             }
-            else Logger.Print(ErrorLevel.Info, "Package has no dependencies");
+            else log?.Invoke(new(ErrorLevel.Info, "Package has no dependencies"));
 
             if (package.Files.Length > 0)
             {
-                Logger.Print(ErrorLevel.Info, " Files:");
+                log?.Invoke(new(ErrorLevel.Info, " Files:"));
                 foreach (string file in package.Files)
-                    Logger.Print(ErrorLevel.Info, $" - {file}");
+                    log?.Invoke(new(ErrorLevel.Info, $" - {file}"));
             }
-            else Logger.Print(ErrorLevel.Info, "Package has no associated files");
+            else log?.Invoke(new(ErrorLevel.Info, "Package has no associated files"));
 
             return new CommandResult(true, "");
         }
         else
         {
             QueryCommand query = new(PackageName);
-            query.Execute(database);
+            query.Execute(database, log);
 
             if (query.PackageNameFull == null)
                 return new CommandResult(false, $"Failed to find package '{PackageName}' with architecture '{Util.GetArchitectureString()}'");
