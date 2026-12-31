@@ -28,6 +28,7 @@ public struct BuildCommand(string packagePath, string? outputDir = null) : IComm
 
         try
         {
+
             OutputFileLocation = KatziPackager.Create(PackagePath, PreferredOutputDir) ?? "";
         }
         catch (IOException)

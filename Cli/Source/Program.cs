@@ -61,7 +61,15 @@ internal static class Program
                     string path = Path.Combine(Directory.GetCurrentDirectory(), $"{getCommand.PackageName}.kpg");
 
                     if (getCommand.OutputDir != null)
-                        path = Path.Combine(Path.GetFullPath(getCommand.OutputDir), $"{getCommand.PackageName}.kpg");
+                    {
+                        if (Directory.Exists(getCommand.OutputDir))
+                            path = Path.Combine(Path.GetFullPath(getCommand.OutputDir), $"{getCommand.PackageName}.kpg");
+                        else
+                        {
+                            path = Path.GetFullPath(getCommand.OutputDir);
+                            Console.WriteLine(path);
+                        }
+                    }
 
                     if (File.Exists(path) || Directory.Exists(path))
                     {
