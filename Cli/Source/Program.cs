@@ -9,7 +9,7 @@ using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "2.0.3";
+    public const string VERSION = "2.0.4";
 
     public static int Main(string[] args)
     {
