@@ -4,11 +4,12 @@ using Katzi.PackageManager.Commands;
 
 namespace Katzi.PackageManager.Cli;
 
+using Katzi.Package;
 using SQLitePCL;
 
 internal static class Program
 {
-    public const string VERSION = "2.0.2";
+    public const string VERSION = "2.0.3";
 
     public static int Main(string[] args)
     {

@@ -6,7 +6,7 @@ namespace Katzi.PackageManager.Commands;
 public struct InstallCommand(string packageName, bool force = false, bool reinstall = false, string prefix = "") : ICommand
 {
     public string PackageName { get; private set; } = packageName;
-    private readonly bool _force = force;
+    private readonly bool _force = (packageName == "KatziPackageManager") || force;
     private readonly bool _reinstall = reinstall;
     private readonly string _prefix = prefix;
 
@@ -159,7 +159,7 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
 
             if (exitCode != 0)
             {
-                Fail(katziPackage, package, database, log);
+                Fail(katziPackage, package, database, log, true);
                 return new CommandResult(false, "Failed to run post-install script");
             }
         }
@@ -206,14 +206,15 @@ public struct InstallCommand(string packageName, bool force = false, bool reinst
         return process.ExitCode;
     }
 
-    private void Fail(KatziPackage katzipackage, Package? package, PackageDatabase database, Action<CommandLog>? log)
+    private void Fail(KatziPackage katzipackage, Package? package, PackageDatabase database, Action<CommandLog>? log, bool uninstall = false)
     {
-        log?.Invoke(new(ErrorLevel.Info, _prefix + "Cleaning up..."));
-
         katzipackage.Dispose();
 
-        if (package != null)
+        if (package != null && uninstall)
         {
+            log?.Invoke(new(ErrorLevel.Info, _prefix + "Cleaning up already installed files..."));
+
+
             UninstallCommand uninstallCommand = new(package.Name);
             uninstallCommand.Execute(database, log);
         }

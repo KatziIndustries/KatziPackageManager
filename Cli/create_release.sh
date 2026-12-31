@@ -10,7 +10,6 @@ VERSION=$1
 
 echo "Creating release for version $VERSION"
 
-
 rm -rf vendor/Release   
 mkdir -p vendor/Release
 RELEASE_DIR=$(realpath vendor/Release)
